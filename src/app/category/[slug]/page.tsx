@@ -1,0 +1,32 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import ShopListing, { parseShopParams } from "@/components/shop/ShopListing";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const cat = await prisma.category.findUnique({ where: { slug } });
+  return { title: cat?.seoTitle ?? cat?.name ?? "Category", description: cat?.seoDesc ?? cat?.description ?? undefined };
+}
+
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { slug } = await params;
+  const cat = await prisma.category.findUnique({ where: { slug } });
+  if (!cat || !cat.isActive) notFound();
+
+  return (
+    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-16 text-center text-gray-500">Loading…</div>}>
+      <ShopListing
+        params={parseShopParams(await searchParams)}
+        basePath={`/category/${slug}`}
+        fixedCategory={{ slug: cat.slug, name: cat.name, description: cat.description }}
+      />
+    </Suspense>
+  );
+}

@@ -1,0 +1,1311 @@
+{
+  "products": [
+    {
+      "id": 101,
+      "title": "XSHOP Signature 3-in-1 MagSafe Charging Stand",
+      "brand": "XSHOP.PK",
+      "category": "Mobile Stands & MagSafe",
+      "badge": "NEWLY LAUNCHED",
+      "price": 5999,
+      "compareAtPrice": 8499,
+      "rating": 4.9,
+      "reviewsCount": 128,
+      "stock": 34,
+      "specs": "15W Qi2 MagSafe | Apple Watch & AirPods Dock | CNC Alloy",
+      "variants": [
+        "Space Gray",
+        "Arctic White"
+      ],
+      "image": "https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "Weighted CNC aluminum 3-in-1 magnetic charging stand powering iPhone 15/16/17 Pro Max, Apple Watch, and AirPods simultaneously with StandBy night-clock mode.",
+      "specsTable": {
+        "Output": "15W Phone + 5W Watch + 5W Earbuds",
+        "Material": "Anodized Aircraft Aluminum",
+        "Included": "30W PD Adapter + Braided USB-C Cable",
+        "Warranty": "1-Year XSHOP.PK Replacement"
+      },
+      "reviewsList": [
+        {
+          "name": "Usman Tariq (Lahore)",
+          "rating": 5,
+          "title": "Heavy metal base, zero wobble",
+          "comment": "Best MagSafe stand in Pakistan.",
+          "date": "Nov 15, 2026"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "title": "XSHOP Aluminum Foldable 360° Desk Stand",
+      "brand": "XSHOP.PK",
+      "category": "Mobile Stands & MagSafe",
+      "badge": "BEST SELLER",
+      "price": 2299,
+      "compareAtPrice": 3299,
+      "rating": 4.9,
+      "reviewsCount": 214,
+      "stock": 58,
+      "specs": "360° Rotating Base | Dual-Axis Carbon Steel | 4–13\" Devices",
+      "variants": [
+        "Matte Graphite",
+        "Silver Frost"
+      ],
+      "image": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Precision dual-hinge aluminum phone and iPad stand with 360-degree swivel clicking base and anti-slip silicone cushions.",
+      "specsTable": {
+        "Rotation": "360° Mechanical Swivel Base",
+        "Compatibility": "All Phones & iPads up to 13\"",
+        "Folded Size": "Pocket-Flat 18mm",
+        "Warranty": "1-Year Replacement"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 103,
+      "title": "XSHOP Dual Mag 5000mAh Magnetic Wireless Power Bank",
+      "brand": "XSHOP.PK",
+      "category": "Mobile Stands & MagSafe",
+      "badge": "NEWLY LAUNCHED",
+      "price": 3999,
+      "compareAtPrice": 7999,
+      "rating": 4.8,
+      "reviewsCount": 86,
+      "stock": 27,
+      "specs": "5000mAh Ultra-Slim | 15W MagSafe + 20W PD | Kickstand",
+      "variants": [
+        "Obsidian Black",
+        "Titanium Gray"
+      ],
+      "image": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "Snap-on N52 magnetic wireless powerbank with integrated foldable aluminum kickstand and 20W USB-C wired fast output.",
+      "specsTable": {
+        "Capacity": "5,000mAh High-Density Li-Po",
+        "Wireless": "15W MagSafe Compatible",
+        "Wired Port": "20W USB-C PD In/Out",
+        "Weight": "128g Ultra-Slim"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 104,
+      "title": "XSHOP MagSafe 15W Car Mount Charger",
+      "brand": "XSHOP.PK",
+      "category": "Mobile Stands & MagSafe",
+      "badge": "BEST SELLER",
+      "price": 2799,
+      "compareAtPrice": 3999,
+      "rating": 4.8,
+      "reviewsCount": 95,
+      "stock": 41,
+      "specs": "20× N55 Magnets | 15W Qi Fast Charge | Steel Vent Hook",
+      "variants": [
+        "15W Wireless Edition"
+      ],
+      "image": "https://images.unsplash.com/photo-1616423640778-28d1b53229bd?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1616423640778-28d1b53229bd?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Built for Pakistani roads—20 N55 neodymium magnets and steel vent locking hook keep your phone steady over speed breakers while fast charging.",
+      "specsTable": {
+        "Magnets": "20× N55 High-Gauss Array",
+        "Charging": "15W Max Wireless Qi",
+        "Mounts": "Steel Vent Hook + 3M Dashboard Base"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 105,
+      "title": "XSHOP Magnetic Ring Grip & Kevlar MagSafe Case",
+      "brand": "XSHOP.PK",
+      "category": "Mobile Stands & MagSafe",
+      "badge": "BEST SELLER",
+      "price": 2499,
+      "compareAtPrice": 3499,
+      "rating": 4.9,
+      "reviewsCount": 112,
+      "stock": 64,
+      "specs": "600D Aramid Fiber | 38× N52 Magnets | 360° Ring Stand",
+      "variants": [
+        "iPhone 16 Pro Max",
+        "iPhone 15 Pro Max",
+        "Samsung S24 Ultra"
+      ],
+      "image": "https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "0.85mm aerospace aramid fiber MagSafe case paired with a detachable 360° magnetic finger ring grip and desk kickstand.",
+      "specsTable": {
+        "Material": "600D Aerospace Aramid Weave",
+        "Thickness": "0.85mm Ultra-Thin",
+        "Included": "Case + Magnetic Alloy Ring Grip"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 201,
+      "title": "XSHOP Buds Pro 2 Max",
+      "brand": "XSHOP.PK",
+      "category": "EarBuds & Headsets",
+      "badge": "BEST SELLER",
+      "price": 3499,
+      "compareAtPrice": 8500,
+      "rating": 4.8,
+      "reviewsCount": 184,
+      "stock": 46,
+      "specs": "13mm Hi-Fi Audio | 28H Playback | Quad-Mic ENC Calls",
+      "variants": [
+        "Pure White",
+        "Matte Black"
+      ],
+      "image": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "13mm titanium-coated dynamic drivers with 28-hour total battery life, instant Hall-switch pairing, and IPX5 sweat resistance.",
+      "specsTable": {
+        "Drivers": "13mm Hi-Fi Titanium Composite",
+        "Battery": "28 Hours Total Playtime",
+        "Bluetooth": "Bluetooth 5.4",
+        "Waterproof": "IPX5 Splash Proof"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 202,
+      "title": "XSHOP Elite Buds Pro 3 ANC/ENC",
+      "brand": "XSHOP.PK",
+      "category": "EarBuds & Headsets",
+      "badge": "NEWLY LAUNCHED",
+      "price": 4999,
+      "compareAtPrice": 9999,
+      "rating": 4.9,
+      "reviewsCount": 139,
+      "stock": 31,
+      "specs": "-42dB Hybrid ANC | Voice Changer | 36H Battery + Wireless Charge",
+      "variants": [
+        "Obsidian Graphite",
+        "Pearl White"
+      ],
+      "image": "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "Flagship -42dB Hybrid Active Noise Cancellation earbuds with 6-mic AI call clarity, voice-changer modes, and wireless charging case.",
+      "specsTable": {
+        "ANC Depth": "-42dB Hybrid ANC + Transparency",
+        "Microphones": "6-Mic AI Environmental Noise Cancel",
+        "Battery": "36H Total + Qi Wireless Case"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 203,
+      "title": "XSHOP Venom Gaming Buds 2 Pro",
+      "brand": "XSHOP.PK",
+      "category": "EarBuds & Headsets",
+      "badge": "NEWLY LAUNCHED",
+      "price": 5499,
+      "compareAtPrice": 7999,
+      "rating": 4.9,
+      "reviewsCount": 92,
+      "stock": 22,
+      "specs": "35ms Ultra-Low Latency | Smart ANC | Bluetooth 6.0 RGB",
+      "variants": [
+        "Mecha Graphite + Red"
+      ],
+      "image": "https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "Engineered for PUBG Mobile & COD Mobile pros with 35ms zero-lag gaming mode, footsteps spatial EQ, and die-cast alloy case.",
+      "specsTable": {
+        "Latency": "35ms Esports Game Mode",
+        "Bluetooth": "Next-Gen Bluetooth 6.0",
+        "ANC": "Smart Dual-Mic ANC"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 204,
+      "title": "XSHOP Hush 2 Pro ANC Over-Ear Headphone",
+      "brand": "XSHOP.PK",
+      "category": "EarBuds & Headsets",
+      "badge": "BEST SELLER",
+      "price": 4999,
+      "compareAtPrice": 12000,
+      "rating": 4.9,
+      "reviewsCount": 163,
+      "stock": 19,
+      "specs": "-40dB Active Noise Cancelling | 40mm Drivers | 50H Battery",
+      "variants": [
+        "Matte Black",
+        "Crimson Edition"
+      ],
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Plush memory-foam over-ear ANC wireless headphones delivering 50 hours of playback, deep bass, and wired 3.5mm AUX backup.",
+      "specsTable": {
+        "Drivers": "40mm Custom Bio-Diaphragm",
+        "Battery": "50 Hours Non-Stop",
+        "Connectivity": "Bluetooth 5.3 + 3.5mm Wired AUX"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 205,
+      "title": "XSHOP Mic Go 3 Dual Wireless Creator Mic",
+      "brand": "XSHOP.PK",
+      "category": "EarBuds & Headsets",
+      "badge": "NEWLY LAUNCHED",
+      "price": 4999,
+      "compareAtPrice": 7999,
+      "rating": 4.9,
+      "reviewsCount": 74,
+      "stock": 25,
+      "specs": "2× Wireless Transmitters | Type-C & Lightning | Digital LED",
+      "variants": [
+        "Dual Mic + Charging Case"
+      ],
+      "image": "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "Studio-grade dual wireless lapel microphone system with 3-level DSP noise reduction, real-time LED battery display, and universal Type-C + Lightning receivers.",
+      "specsTable": {
+        "Range": "50m Line-of-Sight 2.4GHz",
+        "Compatibility": "iPhone (Lightning & USB-C) + Android",
+        "Battery": "24H with Charging Case"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 206,
+      "title": "XSHOP Mic Go 2 Wireless Creator Mic",
+      "brand": "XSHOP.PK",
+      "category": "EarBuds & Headsets",
+      "badge": "SOLD OUT",
+      "price": 2999,
+      "compareAtPrice": 4999,
+      "rating": 4.7,
+      "reviewsCount": 68,
+      "stock": 0,
+      "specs": "Dual Clip-On Mics | Plug & Play | 20m Wireless Range",
+      "variants": [
+        "Type-C Edition"
+      ],
+      "image": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Compact plug-and-play dual wireless lavalier microphone for TikTok, Instagram Reels, and YouTube vlogging.",
+      "specsTable": {
+        "Setup": "Zero-App Plug & Play",
+        "Range": "20 Meters Stable Signal"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 301,
+      "title": "XSHOP Nomad 30000mAh 22.5W Power Bank",
+      "brand": "XSHOP.PK",
+      "category": "PowerBanks",
+      "badge": "BEST SELLER",
+      "price": 6999,
+      "compareAtPrice": 9999,
+      "rating": 4.9,
+      "reviewsCount": 155,
+      "stock": 38,
+      "specs": "30000mAh High Capacity | 20W Type-C PD | 22.5W USB-A",
+      "variants": [
+        "Tactical Graphite"
+      ],
+      "image": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Load-shedding essential 30,000mAh high-density powerbank capable of charging iPhone 16 Pro Max 6 times with 20W PD and 22.5W SuperCharge.",
+      "specsTable": {
+        "Capacity": "30,000mAh Li-Polymer",
+        "Outputs": "20W USB-C PD + Dual 22.5W USB-A",
+        "Display": "Smart Digital Percentage LED"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 302,
+      "title": "XSHOP Explorer Mini 3 5000mAh Built-In Cable Powerbank",
+      "brand": "XSHOP.PK",
+      "category": "PowerBanks",
+      "badge": "NEWLY LAUNCHED",
+      "price": 3499,
+      "compareAtPrice": 4999,
+      "rating": 4.8,
+      "reviewsCount": 79,
+      "stock": 44,
+      "specs": "5000mAh Pocket Size | Built-In Type-C Connector | 22.5W PD",
+      "variants": [
+        "Graphite Black",
+        "Pure White"
+      ],
+      "image": "https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "Cable-free lipstick-sized 5,000mAh capsule powerbank that plugs directly into your phone's USB-C port for 22.5W emergency fast charging.",
+      "specsTable": {
+        "Capacity": "5,000mAh Pocket Capsule",
+        "Connector": "Foldable Direct Type-C Plug + Lanyard Cable",
+        "Output": "22.5W Fast Charge"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 303,
+      "title": "XSHOP Pulse 100W 20000mAh Laptop Powerbank",
+      "brand": "XSHOP.PK",
+      "category": "PowerBanks",
+      "badge": "NEWLY LAUNCHED",
+      "price": 14999,
+      "compareAtPrice": 18000,
+      "rating": 5,
+      "reviewsCount": 48,
+      "stock": 14,
+      "specs": "100W Max PD Output | Charges MacBook & Laptops | Smart Watt LED",
+      "variants": [
+        "Anodized Space Gray"
+      ],
+      "image": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "100W full-speed USB-C PD laptop powerbank engineered for MacBook Pro, Dell XPS, HP Spectre, and iPad Pro during power outages or flights.",
+      "specsTable": {
+        "Max Output": "100W USB-C PD 3.0",
+        "Capacity": "20,000mAh / 74Wh (Airline Approved)",
+        "Telemetry": "Live Input/Output Wattage Screen"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 304,
+      "title": "XSHOP Nomad 40000mAh Powerbank",
+      "brand": "XSHOP.PK",
+      "category": "PowerBanks",
+      "badge": "BEST SELLER",
+      "price": 9599,
+      "compareAtPrice": 14999,
+      "rating": 4.9,
+      "reviewsCount": 104,
+      "stock": 21,
+      "specs": "40000mAh Mega Reserve | 22.5W Multi-Device | Emergency Camp LED",
+      "variants": [
+        "Matte Black"
+      ],
+      "image": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Massive 40,000mAh multi-day backup station with 4 output ports and built-in ambient LED flashlight for Northern Areas trips and home backup.",
+      "specsTable": {
+        "Capacity": "40,000mAh Mega Reserve",
+        "Ports": "4 Outputs (USB-C + 3× USB-A)",
+        "Extra": "Built-In Emergency Floodlight"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 305,
+      "title": "XSHOP Photon Ultra+ Solar 30000mAh Powerbank",
+      "brand": "XSHOP.PK",
+      "category": "PowerBanks",
+      "badge": "NEWLY LAUNCHED",
+      "price": 9499,
+      "compareAtPrice": 14999,
+      "rating": 4.8,
+      "reviewsCount": 61,
+      "stock": 17,
+      "specs": "Monocrystalline Solar Panel | 30000mAh Rugged | IP65 Outdoor",
+      "variants": [
+        "Rugged Black + Red"
+      ],
+      "image": "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "High-efficiency solar recharging panel combined with a shockproof 30,000mAh battery pack and dual SOS LED camp lights.",
+      "specsTable": {
+        "Capacity": "30,000mAh + Solar Trickle Panel",
+        "Protection": "IP65 Dust, Rain & Drop Resistant"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 401,
+      "title": "XSHOP FlashVolt 65W GaN III Wall Charger",
+      "brand": "XSHOP.PK",
+      "category": "Chargers & Cables",
+      "badge": "BEST SELLER",
+      "price": 4499,
+      "compareAtPrice": 6499,
+      "rating": 4.9,
+      "reviewsCount": 242,
+      "stock": 52,
+      "specs": "65W GaN III PD | 2× USB-C + USB-A | PK Surge Protected",
+      "variants": [
+        "Matte Graphite",
+        "Arctic White"
+      ],
+      "image": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "3-port 65W GaN III wall adapter engineered for Pakistani voltage fluctuations. Fast-charges MacBook Air, iPhone 16 Pro Max, and Samsung S24 Ultra.",
+      "specsTable": {
+        "Power": "65W Max GaN III PD 3.0 / PPS",
+        "Ports": "2× USB-C + 1× USB-A",
+        "Safety": "Wide 100–240V Surge Guard"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 402,
+      "title": "XSHOP Transformer 45W Charger + Cable",
+      "brand": "XSHOP.PK",
+      "category": "Chargers & Cables",
+      "badge": "BEST SELLER",
+      "price": 2499,
+      "compareAtPrice": 3500,
+      "rating": 4.8,
+      "reviewsCount": 118,
+      "stock": 49,
+      "specs": "45W Super Fast Charging 2.0 | Free Braided Cable Included",
+      "variants": [
+        "Graphite Black"
+      ],
+      "image": "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "45W PPS Super Fast Charging 2.0 wall adapter bundled with a heavy-duty braided fast-charging cable in the box.",
+      "specsTable": {
+        "Output": "45W USB-C PD / Samsung PPS 2.0",
+        "Box Contents": "45W Adapter + 1.2m Braided Cable"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 403,
+      "title": "XSHOP Transformer 240W 4-in-1 Braided Cable",
+      "brand": "XSHOP.PK",
+      "category": "Chargers & Cables",
+      "badge": "BEST SELLER",
+      "price": 1999,
+      "compareAtPrice": 3999,
+      "rating": 4.9,
+      "reviewsCount": 197,
+      "stock": 76,
+      "specs": "240W E-Marker Chip | Type-C / Lightning / USB-A 4-in-1 | Kevlar",
+      "variants": [
+        "1.5 Meter Braided"
+      ],
+      "image": "https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "One cable for every device—interchangeable zinc-alloy heads switch seamlessly between USB-C to USB-C (240W), USB-C to Lightning, and USB-A.",
+      "specsTable": {
+        "Power": "240W Max PD 3.1 E-Marker",
+        "Connectors": "4-in-1 (USB-C / Lightning / USB-A)",
+        "Durability": "30,000+ Bend Kevlar Weave"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 404,
+      "title": "XSHOP FlashVolt 2C Digital Car Charger",
+      "brand": "XSHOP.PK",
+      "category": "Chargers & Cables",
+      "badge": "BEST SELLER",
+      "price": 1699,
+      "compareAtPrice": 2500,
+      "rating": 4.8,
+      "reviewsCount": 84,
+      "stock": 60,
+      "specs": "6-Port Car Hub | Real-Time Battery Voltage LED | PD + QC 3.0",
+      "variants": [
+        "Carbon Black"
+      ],
+      "image": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Multi-port car fast charger featuring live car battery voltage telemetry and rear-seat extension hub.",
+      "specsTable": {
+        "Display": "Car Battery Voltage Monitor LED",
+        "Compatibility": "12V–24V Cars & SUVs"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 405,
+      "title": "XSHOP FlashVolt Aura 80W Car Charger",
+      "brand": "XSHOP.PK",
+      "category": "Chargers & Cables",
+      "badge": "NEWLY LAUNCHED",
+      "price": 4499,
+      "compareAtPrice": 9999,
+      "rating": 4.9,
+      "reviewsCount": 53,
+      "stock": 23,
+      "specs": "80W Dual Fast Charge | Built-In Car Aroma Diffuser | Ambient LED",
+      "variants": [
+        "Alloy Graphite"
+      ],
+      "image": "https://images.unsplash.com/photo-1616423640778-28d1b53229bd?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1616423640778-28d1b53229bd?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "80W high-speed dual PD car charger with an integrated ultrasonic car fragrance diffuser and ambient cabin halo ring.",
+      "specsTable": {
+        "Output": "80W Dual PD Fast Charge",
+        "Feature": "Built-In Luxury Cabin Fragrance Diffuser"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 406,
+      "title": "XSHOP FlashVolt Bumblebee 65W PD Car Charger",
+      "brand": "XSHOP.PK",
+      "category": "Chargers & Cables",
+      "badge": "BEST SELLER",
+      "price": 2999,
+      "compareAtPrice": 3999,
+      "rating": 4.8,
+      "reviewsCount": 71,
+      "stock": 35,
+      "specs": "65W Laptop & Phone Car PD | CNC Zinc Body | Dual Ports",
+      "variants": [
+        "Yellow + Graphite"
+      ],
+      "image": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Heavy-duty CNC zinc-alloy 65W car charger capable of fast-charging laptops and flagship phones simultaneously on road trips.",
+      "specsTable": {
+        "Max Power": "65W USB-C PD",
+        "Body": "Heat-Dissipating CNC Zinc Alloy"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 407,
+      "title": "XSHOP FlashVolt Pro 2 100W 7-in-1 Car Charger",
+      "brand": "XSHOP.PK",
+      "category": "Chargers & Cables",
+      "badge": "NEWLY LAUNCHED",
+      "price": 3999,
+      "compareAtPrice": 5000,
+      "rating": 4.9,
+      "reviewsCount": 62,
+      "stock": 28,
+      "specs": "100W 7-in-1 Station | Retractable Type-C & Lightning Cables",
+      "variants": [
+        "Matte Graphite"
+      ],
+      "image": "https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "100W 7-in-1 car charging cockpit featuring dual built-in 80cm retractable cables (Type-C + Lightning) so your car stays completely clutter-free.",
+      "specsTable": {
+        "Total Output": "100W Max",
+        "Built-In Cables": "2× Retractable 80cm Coils (USB-C + Lightning)"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 408,
+      "title": "XSHOP Power Strip 2 Multi-Port Extension",
+      "brand": "XSHOP.PK",
+      "category": "Chargers & Cables",
+      "badge": "BEST SELLER",
+      "price": 2899,
+      "compareAtPrice": 4999,
+      "rating": 4.9,
+      "reviewsCount": 133,
+      "stock": 40,
+      "specs": "Universal AC Sockets + 35W USB-C PD | 2500W Surge Protector",
+      "variants": [
+        "Graphite + Red Switch"
+      ],
+      "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Fire-retardant desktop power extension combining universal Pakistani AC outlets with built-in USB-C PD and USB-A fast charging ports.",
+      "specsTable": {
+        "Rated Power": "2500W Max Surge Guard",
+        "USB Ports": "USB-C PD + 3× USB-A Fast Ports",
+        "Cord Length": "2 Meter Heavy-Duty Copper"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 501,
+      "title": "XSHOP NeckWave Marathon 100H Wireless Neckband",
+      "brand": "XSHOP.PK",
+      "category": "NeckBands",
+      "badge": "BEST SELLER",
+      "price": 4999,
+      "compareAtPrice": 7999,
+      "rating": 4.9,
+      "reviewsCount": 147,
+      "stock": 33,
+      "specs": "100-Hour Battery | Voice-Changing Tech | Magnetic Hall Switch",
+      "variants": [
+        "Obsidian Black",
+        "Crimson Accent"
+      ],
+      "image": "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Unmatched 100-hour battery endurance on a single USB-C charge with fun built-in voice-changer modes, magnetic auto-pause earbuds, and deep bass.",
+      "specsTable": {
+        "Battery Life": "Up to 100 Hours Playback",
+        "Special Feature": "4-Mode Live Voice Changer",
+        "Charging": "10 Min Charge = 15 Hours Play"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 502,
+      "title": "XSHOP NeckWave Pro Dual-Battery Neckband",
+      "brand": "XSHOP.PK",
+      "category": "NeckBands",
+      "badge": "NEWLY LAUNCHED",
+      "price": 3999,
+      "compareAtPrice": 4999,
+      "rating": 4.8,
+      "reviewsCount": 88,
+      "stock": 29,
+      "specs": "Dual Balanced Batteries | 50H Playtime | ENC Clear Calls",
+      "variants": [
+        "Matte Graphite"
+      ],
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "Ergonomic symmetrical dual-battery neckband delivering 50 hours of balanced comfort, environmental noise cancellation, and IPX5 sweat protection.",
+      "specsTable": {
+        "Battery": "Dual Cell 50 Hours Playtime",
+        "Waterproof": "IPX5 Gym & Bike Commute Ready"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 503,
+      "title": "XSHOP NeckWave 2 Hi-Fi Neckband",
+      "brand": "XSHOP.PK",
+      "category": "NeckBands",
+      "badge": "BEST SELLER",
+      "price": 3199,
+      "compareAtPrice": 4999,
+      "rating": 4.8,
+      "reviewsCount": 115,
+      "stock": 45,
+      "specs": "Bluetooth 5.3 | 14.2mm Bass Drivers | Built-In Voice Changer",
+      "variants": [
+        "Stealth Black"
+      ],
+      "image": "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Lightweight skin-friendly silicone neckband with 14.2mm dynamic bass drivers, Bluetooth 5.3 dual-device pairing, and crisp mic pickup.",
+      "specsTable": {
+        "Bluetooth": "Bluetooth 5.3 Multipoint",
+        "Drivers": "14.2mm Hi-Fi Composite"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 601,
+      "title": "XSHOP Flashlight Pro Multifunction Torch",
+      "brand": "XSHOP.PK",
+      "category": "Flashlights & Speakers",
+      "badge": "BEST SELLER",
+      "price": 2999,
+      "compareAtPrice": 3999,
+      "rating": 4.9,
+      "reviewsCount": 96,
+      "stock": 39,
+      "specs": "1500 Lumens XHP LED | USB-C Rechargeable | Powerbank Output",
+      "variants": [
+        "Tactical Black"
+      ],
+      "image": "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Aircraft-grade aluminum rechargeable tactical torch with telescopic zoom beam, 5 lighting modes, and emergency USB phone charging output.",
+      "specsTable": {
+        "Brightness": "1500 Lumens Long-Throw Beam",
+        "Charging": "USB-C Fast Recharge + USB-A Out"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 602,
+      "title": "XSHOP UTLI Light 90° Swivel Torch",
+      "brand": "XSHOP.PK",
+      "category": "Flashlights & Speakers",
+      "badge": "NEWLY LAUNCHED",
+      "price": 2799,
+      "compareAtPrice": 3999,
+      "rating": 4.8,
+      "reviewsCount": 54,
+      "stock": 30,
+      "specs": "90° Swivel Head | Magnetic Tail Base | 5 Light Modes + 1200mAh",
+      "variants": [
+        "Graphite + Red"
+      ],
+      "image": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": true,
+      "description": "Versatile 90-degree rotating head utility flashlight with strong magnetic tail cap—sticks to car hoods or electrical panels for hands-free work.",
+      "specsTable": {
+        "Head": "90° Articulating Swivel",
+        "Mount": "Magnetic Tail + Pocket Clip",
+        "Battery": "1200mAh USB-C Rechargeable"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 603,
+      "title": "XSHOP Tool Beam Dual-Light Flashlight",
+      "brand": "XSHOP.PK",
+      "category": "Flashlights & Speakers",
+      "badge": "BEST SELLER",
+      "price": 2499,
+      "compareAtPrice": 3999,
+      "rating": 4.8,
+      "reviewsCount": 67,
+      "stock": 42,
+      "specs": "Spot + COB Side Work Light | 5 Modes | 1200mAh Li-Ion",
+      "variants": [
+        "Matte Black"
+      ],
+      "image": "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Dual-source flashlight combining a focused long-distance spotlight with a wide-angle COB LED floodlight for load-shedding room illumination.",
+      "specsTable": {
+        "Light Sources": "Front Spotlight + Side COB Lantern",
+        "Modes": "5 Modes including Red SOS"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 604,
+      "title": "XSHOP Torch Light Ultra Tactical",
+      "brand": "XSHOP.PK",
+      "category": "Flashlights & Speakers",
+      "badge": "BEST SELLER",
+      "price": 2199,
+      "compareAtPrice": 3000,
+      "rating": 4.7,
+      "reviewsCount": 81,
+      "stock": 50,
+      "specs": "IP66 Waterproof Alloy | 500m Beam Throw | USB-C Rechargeable",
+      "variants": [
+        "Stealth Black"
+      ],
+      "image": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Rugged knurled aluminum tactical LED torch built for outdoor security, camping, and emergency home backup.",
+      "specsTable": {
+        "Range": "500m Zoomable Beam",
+        "Waterproof": "IP66 All-Weather"
+      },
+      "reviewsList": []
+    },
+    {
+      "id": 605,
+      "title": "XSHOP Turtle 2-in-1 Wireless Speaker & Earbuds",
+      "brand": "XSHOP.PK",
+      "category": "Flashlights & Speakers",
+      "badge": "SOLD OUT",
+      "price": 2999,
+      "compareAtPrice": 9999,
+      "rating": 4.9,
+      "reviewsCount": 141,
+      "stock": 0,
+      "specs": "2-in-1 Hybrid Speaker + Built-In TWS Earbuds | Hi-Fi Bass",
+      "variants": [
+        "Graphite Shell"
+      ],
+      "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
+      "gallery": [
+        "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80"
+      ],
+      "isNew": false,
+      "description": "Innovative 2-in-1 portable Bluetooth speaker housing a pair of wireless TWS earbuds inside its magnetic charging bay.",
+      "specsTable": {
+        "Hybrid Audio": "5W Portable Speaker + Dual TWS Earbuds",
+        "Bluetooth": "Bluetooth 5.3"
+      },
+      "reviewsList": []
+    }
+  ],
+  "categories": [
+    "All",
+    "Mobile Stands & MagSafe",
+    "EarBuds & Headsets",
+    "PowerBanks",
+    "Chargers & Cables",
+    "NeckBands",
+    "Flashlights & Speakers"
+  ],
+  "navDepartments": [
+    {
+      "id": "shop-all",
+      "label": "Shop All",
+      "filterCategory": "All",
+      "icon": "layout-grid",
+      "subCategories": [
+        {
+          "name": "Mobile Stands & MagSafe (5)",
+          "category": "Mobile Stands & MagSafe",
+          "keyword": ""
+        },
+        {
+          "name": "EarBuds & Headsets (6)",
+          "category": "EarBuds & Headsets",
+          "keyword": ""
+        },
+        {
+          "name": "PowerBanks 5K–40K mAh (5)",
+          "category": "PowerBanks",
+          "keyword": ""
+        },
+        {
+          "name": "Chargers & Cables (8)",
+          "category": "Chargers & Cables",
+          "keyword": ""
+        },
+        {
+          "name": "NeckBands (3)",
+          "category": "NeckBands",
+          "keyword": ""
+        },
+        {
+          "name": "Flashlights & Speakers (5)",
+          "category": "Flashlights & Speakers",
+          "keyword": ""
+        }
+      ],
+      "featuredIds": [
+        101,
+        202
+      ]
+    },
+    {
+      "id": "stands-magsafe",
+      "label": "Mobile Stands & MagSafe",
+      "filterCategory": "Mobile Stands & MagSafe",
+      "icon": "smartphone",
+      "subCategories": [
+        {
+          "name": "3-in-1 MagSafe Charging Stands",
+          "category": "Mobile Stands & MagSafe",
+          "keyword": "3-in-1"
+        },
+        {
+          "name": "Aluminum Foldable Desk Stands",
+          "category": "Mobile Stands & MagSafe",
+          "keyword": "Foldable"
+        },
+        {
+          "name": "Dual Mag 5000mAh Power Banks",
+          "category": "Mobile Stands & MagSafe",
+          "keyword": "Dual Mag"
+        },
+        {
+          "name": "15W MagSafe Car Mounts",
+          "category": "Mobile Stands & MagSafe",
+          "keyword": "Car"
+        }
+      ],
+      "featuredIds": [
+        101,
+        102
+      ]
+    },
+    {
+      "id": "earbuds",
+      "label": "EarBuds & Headsets",
+      "filterCategory": "EarBuds & Headsets",
+      "icon": "headphones",
+      "subCategories": [
+        {
+          "name": "Elite Buds Pro 3 ANC/ENC",
+          "category": "EarBuds & Headsets",
+          "keyword": "Elite"
+        },
+        {
+          "name": "Venom Gaming Buds 2 Pro",
+          "category": "EarBuds & Headsets",
+          "keyword": "Venom"
+        },
+        {
+          "name": "Hush 2 Pro Over-Ear ANC",
+          "category": "EarBuds & Headsets",
+          "keyword": "Hush"
+        },
+        {
+          "name": "Mic Go 3 Creator Microphones",
+          "category": "EarBuds & Headsets",
+          "keyword": "Mic"
+        }
+      ],
+      "featuredIds": [
+        202,
+        205
+      ]
+    },
+    {
+      "id": "powerbanks",
+      "label": "PowerBanks",
+      "filterCategory": "PowerBanks",
+      "icon": "battery-charging",
+      "subCategories": [
+        {
+          "name": "Nomad 30,000mAh & 40,000mAh",
+          "category": "PowerBanks",
+          "keyword": "Nomad"
+        },
+        {
+          "name": "Pulse 100W Laptop Powerbank",
+          "category": "PowerBanks",
+          "keyword": "100W"
+        },
+        {
+          "name": "Explorer Mini 5000mAh Capsule",
+          "category": "PowerBanks",
+          "keyword": "Mini"
+        },
+        {
+          "name": "Photon Ultra+ Solar Powerbank",
+          "category": "PowerBanks",
+          "keyword": "Solar"
+        }
+      ],
+      "featuredIds": [
+        301,
+        303
+      ]
+    },
+    {
+      "id": "chargers",
+      "label": "Chargers & Cables",
+      "filterCategory": "Chargers & Cables",
+      "icon": "zap",
+      "subCategories": [
+        {
+          "name": "FlashVolt 65W GaN III Wall Chargers",
+          "category": "Chargers & Cables",
+          "keyword": "65W"
+        },
+        {
+          "name": "Transformer 240W 4-in-1 Cables",
+          "category": "Chargers & Cables",
+          "keyword": "240W"
+        },
+        {
+          "name": "80W & 100W Car Fast Chargers",
+          "category": "Chargers & Cables",
+          "keyword": "Car"
+        },
+        {
+          "name": "Multi-Port Surge Power Strips",
+          "category": "Chargers & Cables",
+          "keyword": "Strip"
+        }
+      ],
+      "featuredIds": [
+        401,
+        403
+      ]
+    },
+    {
+      "id": "neckbands",
+      "label": "NeckBands",
+      "filterCategory": "NeckBands",
+      "icon": "music",
+      "subCategories": [
+        {
+          "name": "NeckWave Marathon 100H",
+          "category": "NeckBands",
+          "keyword": "Marathon"
+        },
+        {
+          "name": "NeckWave Pro Dual-Battery",
+          "category": "NeckBands",
+          "keyword": "Pro"
+        },
+        {
+          "name": "NeckWave 2 Voice Changer",
+          "category": "NeckBands",
+          "keyword": "NeckWave 2"
+        }
+      ],
+      "featuredIds": [
+        501,
+        502
+      ]
+    },
+    {
+      "id": "flashlights",
+      "label": "Flashlights & Speakers",
+      "filterCategory": "Flashlights & Speakers",
+      "icon": "flashlight",
+      "subCategories": [
+        {
+          "name": "Flashlight Pro 1500 Lumens",
+          "category": "Flashlights & Speakers",
+          "keyword": "Flashlight Pro"
+        },
+        {
+          "name": "UTLI 90° Swivel Magnetic Torch",
+          "category": "Flashlights & Speakers",
+          "keyword": "UTLI"
+        },
+        {
+          "name": "Tool Beam Dual-Light Torch",
+          "category": "Flashlights & Speakers",
+          "keyword": "Tool"
+        }
+      ],
+      "featuredIds": [
+        601,
+        602
+      ]
+    }
+  ],
+  "heroSlides": [
+    {
+      "eyebrow": "NEW ARRIVAL • NATIONWIDE COD",
+      "title": "Everyday Tech, <span class='text-[#E31E24]'>Refined.</span>",
+      "subtitle": "3-in-1 MagSafe charging stands, -42dB Hybrid ANC earbuds, and 30,000mAh powerbanks built for Pakistan.",
+      "ctaText": "Shop Collection",
+      "ctaCategory": "Mobile Stands & MagSafe",
+      "priceTag": "From Rs. 1,699",
+      "itemLabel": "Signature 3-in-1 MagSafe Stand",
+      "productId": 101,
+      "image": "https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "eyebrow": "STUDIO AUDIO • 1-YEAR WARRANTY",
+      "title": "Pure Sound. <span class='text-[#E31E24]'>Zero Noise.</span>",
+      "subtitle": "Elite Buds Pro 3 ANC/ENC, 100-hour NeckWave neckbands, and dual wireless creator microphones.",
+      "ctaText": "Explore Audio",
+      "ctaCategory": "EarBuds & Headsets",
+      "priceTag": "From Rs. 3,199",
+      "itemLabel": "Elite Buds Pro 3 ANC/ENC",
+      "productId": 202,
+      "image": "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "eyebrow": "UNSTOPPABLE POWER • EXPRESS DELIVERY",
+      "title": "Power Through <span class='text-[#E31E24]'>Every Outage.</span>",
+      "subtitle": "100W laptop powerbanks, 40,000mAh reserves, and 65W GaN III surge-protected wall chargers.",
+      "ctaText": "Shop PowerBanks",
+      "ctaCategory": "PowerBanks",
+      "priceTag": "From Rs. 3,499",
+      "itemLabel": "Nomad 30,000mAh 22.5W Bank",
+      "productId": 301,
+      "image": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=85"
+    }
+  ],
+  "influencerReels": [
+    {
+      "id": "reel-1",
+      "creator": "@techwithhamza.pk",
+      "city": "Lahore",
+      "title": "Unboxing XSHOP 3-in-1 MagSafe Stand!",
+      "views": "148K views",
+      "productId": 101,
+      "thumb": "https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=600&q=80",
+      "quote": "Heavy CNC alloy base—zero wobble when detaching iPhone 16 Pro Max!"
+    },
+    {
+      "id": "reel-2",
+      "creator": "@ayeshavlogs.isb",
+      "city": "Islamabad",
+      "title": "Load-Shedding King: 30,000mAh Nomad Test",
+      "views": "212K views",
+      "productId": 301,
+      "thumb": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=600&q=80",
+      "quote": "Charged my iPhone 5 times over the weekend and still had 24% left."
+    },
+    {
+      "id": "reel-3",
+      "creator": "@bilalgaming.khi",
+      "city": "Karachi",
+      "title": "Elite Buds Pro 3 ANC Traffic & Mic Test",
+      "views": "94K views",
+      "productId": 202,
+      "thumb": "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=600&q=80",
+      "quote": "-42dB ANC completely silences generator and Shahrah-e-Faisal traffic!"
+    },
+    {
+      "id": "reel-4",
+      "creator": "@usmanbuilds.bwp",
+      "city": "Bahawalpur",
+      "title": "One Cable to Rule Them All: 240W 4-in-1",
+      "views": "176K views",
+      "productId": 403,
+      "thumb": "https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=600&q=80",
+      "quote": "Switches between Lightning & Type-C in 1 second. Best Rs. 1,999 spend."
+    },
+    {
+      "id": "reel-5",
+      "creator": "@northernexplorers.pk",
+      "city": "Hunza / Skardu",
+      "title": "UTLI 90° Magnetic Torch on Night Camp",
+      "views": "88K views",
+      "productId": 602,
+      "thumb": "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=600&q=80",
+      "quote": "Sticks right onto the jeep bonnet with the magnetic tail cap!"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "How fast is Cash on Delivery (COD) across Pakistan?",
+      "a": "Orders placed before 4:00 PM PKT are dispatched the same day from our Bahawalpur & Lahore hubs via PostEx, Trax, Leopards, and TCS. Major cities receive parcels within 24–48 hours, with FREE shipping on orders above Rs. 3,000."
+    },
+    {
+      "q": "Are XSHOP.PK chargers and MagSafe stands safe for iPhone 15/16/17 & Samsung Flagships?",
+      "a": "Yes! All FlashVolt GaN chargers and MagSafe stands feature certified PD 3.0 / PPS smart chips and 100–240V Pakistani voltage surge protection to safeguard battery health."
+    },
+    {
+      "q": "How does the 7-Day Easy Replacement Warranty work?",
+      "a": "If you receive a damaged or defective item, simply enter your Order ID in our 7-Day Warranty & RMA Portal. We arrange reverse courier pickup and dispatch a brand-new replacement at zero cost."
+    },
+    {
+      "q": "Can I place Corporate or Bulk Gift Orders for my company?",
+      "a": "Yes! Visit our Corporate Orders page to request custom laser-engraved branding, GST invoices, and tiered wholesale pricing for teams of 10 to 500+."
+    }
+  ],
+  "cities": [
+    {
+      "name": "Lahore",
+      "days": "Tomorrow (24 Hrs)",
+      "courier": "PostEx Express"
+    },
+    {
+      "name": "Karachi",
+      "days": "1–2 Working Days",
+      "courier": "Leopards Courier"
+    },
+    {
+      "name": "Islamabad",
+      "days": "Tomorrow (24 Hrs)",
+      "courier": "PostEx Express"
+    },
+    {
+      "name": "Rawalpindi",
+      "days": "Tomorrow (24 Hrs)",
+      "courier": "PostEx Express"
+    },
+    {
+      "name": "Bahawalpur",
+      "days": "Same / Next Day",
+      "courier": "TCS Express"
+    },
+    {
+      "name": "Faisalabad",
+      "days": "Tomorrow (24 Hrs)",
+      "courier": "Trax Logistics"
+    },
+    {
+      "name": "Multan",
+      "days": "1–2 Working Days",
+      "courier": "PostEx Express"
+    },
+    {
+      "name": "Peshawar",
+      "days": "2 Working Days",
+      "courier": "Leopards Courier"
+    },
+    {
+      "name": "Quetta",
+      "days": "2–3 Working Days",
+      "courier": "TCS Express"
+    },
+    {
+      "name": "Sialkot",
+      "days": "1–2 Working Days",
+      "courier": "Trax Logistics"
+    }
+  ]
+}

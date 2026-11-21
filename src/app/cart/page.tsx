@@ -1,0 +1,28 @@
+import { getCartWithProducts } from "@/lib/cart";
+import CartView, { type CartLine } from "@/components/cart/CartView";
+import { getSetting } from "@/lib/settings";
+
+export const metadata = { title: "Shopping Cart" };
+
+export default async function CartPage() {
+  const [{ items }, threshold] = await Promise.all([
+    getCartWithProducts(),
+    getSetting("freeShippingThreshold", "3000").then(Number),
+  ]);
+
+  const lines: CartLine[] = items.map((i) => ({
+    id: i.id,
+    productId: i.productId,
+    slug: i.product.slug,
+    title: i.product.title,
+    variantName: i.variant?.name ?? null,
+    price: i.product.price,
+    compareAtPrice: i.product.compareAtPrice,
+    image: i.product.images[0]?.url ?? null,
+    qty: i.qty,
+    stock: i.variant ? i.variant.stock : i.product.stock,
+  }));
+  const subtotal = lines.reduce((s, i) => s + i.qty * i.price, 0);
+
+  return <CartView items={lines} subtotal={subtotal} threshold={threshold} />;
+}

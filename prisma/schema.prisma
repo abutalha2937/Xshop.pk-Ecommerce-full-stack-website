@@ -1,0 +1,447 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== CATALOG ====================
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  image       String?
+  banner      String?
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  showInNav   Boolean    @default(true)
+  seoTitle    String?
+  seoDesc     String?
+  products    Product[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  logo      String?
+  isActive  Boolean   @default(true)
+  products  Product[]
+}
+
+model Product {
+  id             String          @id @default(cuid())
+  title          String
+  slug           String          @unique
+  sku            String?         @unique
+  brandId        String?
+  brand          Brand?          @relation(fields: [brandId], references: [id])
+  categoryId     String?
+  category       Category?       @relation(fields: [categoryId], references: [id])
+  shortDesc      String?
+  description    String?
+  specs          Json?           // key/value spec table
+  attributes     Json?           // variant attribute definitions
+  price          Int             // PKR, sale/current price
+  compareAtPrice Int?            // original/strike price
+  costPrice      Int?            // admin only
+  stock          Int             @default(0)
+  reservedStock  Int             @default(0)
+  lowStockAt     Int             @default(5)
+  trackStock     Boolean         @default(true)
+  status         String          @default("draft") // draft | published | archived
+  isFeatured     Boolean         @default(false)
+  isBestSeller   Boolean         @default(false)
+  isNewArrival   Boolean         @default(false)
+  isOnSale       Boolean         @default(false)
+  weightGrams    Int?
+  warranty       String?
+  ratingAvg      Float?
+  ratingCount    Int      @default(0)
+  tags           String?
+  seoTitle       String?
+  seoDesc        String?
+  images         ProductImage[]
+  variants       ProductVariant[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  reviews        Review[]
+  wishlistItems  WishlistItem[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String  // e.g. "Space Gray" or "Color: Black / Size: L"
+  sku       String?
+  price     Int?    // override
+  stock     Int     @default(0)
+  image     String?
+  isActive  Boolean @default(true)
+  cartItems CartItem[]
+  orderItems OrderItem[]
+}
+
+// ==================== CUSTOMERS & AUTH ====================
+
+model Customer {
+  id            String     @id @default(cuid())
+  name          String
+  email         String?    @unique
+  phone         String     @unique
+  passwordHash  String?
+  isActive      Boolean    @default(true)
+  orders        Order[]
+  addresses     Address[]
+  wishlist      WishlistItem[]
+  carts         Cart[]
+  lastLoginAt   DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model Address {
+  id         String    @id @default(cuid())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  label      String?
+  name       String
+  phone      String
+  city       String
+  area       String?
+  address    String
+  landmark   String?
+  isDefault  Boolean   @default(false)
+}
+
+// ==================== CART & WISHLIST ====================
+
+model Cart {
+  id           String     @id @default(cuid())
+  sessionToken String     @unique // guest cart key (cookie)
+  customerId   String?
+  customer     Customer?  @relation(fields: [customerId], references: [id])
+  couponId     String?
+  items        CartItem[]
+  updatedAt    DateTime   @updatedAt
+}
+
+model CartItem {
+  id        String          @id @default(cuid())
+  cartId    String
+  cart      Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product         @relation(fields: [productId], references: [id])
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id])
+  qty       Int             @default(1)
+}
+
+model WishlistItem {
+  id         String   @id @default(cuid())
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  sessionToken String? // guest wishlist key
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([customerId, productId])
+  @@unique([sessionToken, productId])
+}
+
+// ==================== ORDERS ====================
+
+model Order {
+  id            String    @id @default(cuid())
+  orderNumber   String    @unique // XSP-XXXXX
+  customerId    String?
+  customer      Customer? @relation(fields: [customerId], references: [id])
+  guestName     String?
+  guestPhone    String?
+  guestEmail    String?
+  email         String?
+  subtotal      Int
+  discount      Int       @default(0)
+  shipping      Int       @default(0)
+  total         Int
+  couponCode    String?
+  paymentMethod String    @default("cod") // cod | jazzcash | easypaisa | payfast | raast
+  paymentStatus String    @default("pending") // pending | paid | refunded | failed
+  status        String    @default("pending") // pending|confirmed|processing|shipped|out_for_delivery|delivered|cancelled|returned
+  city          String
+  address       String
+  area          String?
+  landmark      String?
+  notes         String?
+  adminNotes    String?
+  courier       String?
+  trackingNumber String?
+  codAmount     Int?      // amount to collect
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model OrderItem {
+  id        String          @id @default(cuid())
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product         @relation(fields: [productId], references: [id])
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id])
+  title     String          // snapshot
+  variantName String?       // snapshot variant label
+  sku       String?
+  price     Int             // unit price at purchase
+  qty       Int
+  image     String?
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model InventoryLog {
+  id        String   @id @default(cuid())
+  productId String
+  variantId String?
+  change    Int      // +restock / -sale / adjustment
+  reason    String?
+  refType   String?  // order | manual | import
+  refId     String?
+  createdAt DateTime @default(now())
+}
+
+// ==================== PROMOTIONS ====================
+
+model Coupon {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  type            String    // percent | fixed
+  value           Int       // percent (1-100) or PKR amount
+  minOrder        Int       @default(0)
+  maxDiscount     Int?
+  usageLimit      Int?
+  usedCount       Int       @default(0)
+  perCustomerLimit Int?
+  startsAt        DateTime?
+  endsAt          DateTime?
+  isActive        Boolean   @default(true)
+  productIds      String?   // comma list or Json
+  categoryIds     String?
+}
+
+// ==================== CONTENT / CMS ====================
+
+model Page {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  content   String   // HTML (sanitized)
+  seoTitle  String?
+  seoDesc   String?
+  isPublished Boolean @default(true)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model Faq {
+  id        String  @id @default(cuid())
+  question  String
+  answer    String
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String?
+  content     String?
+  image       String?
+  tags        String?
+  isPublished Boolean  @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model HeroSlide {
+  id          String   @id @default(cuid())
+  eyebrow     String?
+  title       String
+  subtitle    String?
+  image       String?
+  priceTag    String?
+  itemLabel   String?
+  ctaText     String?
+  ctaLink     String?
+  productId   String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+}
+
+model Banner {
+  id        String    @id @default(cuid())
+  title     String?
+  image     String
+  mobileImage String?
+  link      String?
+  placement String    @default("home") // home | category | promo
+  startsAt  DateTime?
+  endsAt    DateTime?
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+}
+
+model HomepageSection {
+  id        String  @id @default(cuid())
+  type      String  // hero | collections | new_arrivals | trust | best_sellers | category | reels | faq | newsletter | custom
+  title     String?
+  subtitle  String?
+  config    Json?   // products selection, category, layout, etc.
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+}
+
+model MenuItem {
+  id       String     @id @default(cuid())
+  label    String
+  url      String
+  location String     @default("header") // header | footer-shop | footer-support
+  parentId String?
+  parent   MenuItem?  @relation("MenuTree", fields: [parentId], references: [id])
+  children MenuItem[] @relation("MenuTree")
+  sortOrder Int       @default(0)
+  isActive Boolean    @default(true)
+}
+
+// ==================== LOCATIONS / SHIPPING ====================
+
+model City {
+  id       String  @id @default(cuid())
+  name     String  @unique
+  province String?
+  days     String? // ETA label e.g. "24–48 Hrs"
+  courier  String?
+  fee      Int     @default(0) // delivery fee PKR, 0 = free
+  isActive Boolean @default(true)
+  sortOrder Int    @default(0)
+}
+
+// ==================== CUSTOMERS SUPPORT ====================
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId String?
+  name       String
+  rating     Int      // 1-5
+  title      String?
+  comment    String
+  status     String   @default("pending") // pending | approved | rejected
+  createdAt  DateTime @default(now())
+}
+
+model CorporateQuote {
+  id        String   @id @default(cuid())
+  company   String
+  contact   String
+  phone     String
+  email     String?
+  qty       Int
+  interest  String?
+  message   String?
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+}
+
+model RmaRequest {
+  id        String   @id @default(cuid())
+  rmaNumber String   @unique
+  orderId   String?
+  orderNumber String?
+  name      String
+  phone     String
+  product   String?
+  reason    String?
+  resolution String?
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  subject   String?
+  message   String
+  createdAt DateTime @default(now())
+}
+
+// ==================== ADMIN ====================
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("admin") // admin | manager | staff
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String?
+  action     String
+  entity     String?
+  entityId   String?
+  meta       Json?
+  createdAt  DateTime @default(now())
+}
+
+model StoreSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
