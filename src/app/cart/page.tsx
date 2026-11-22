@@ -16,7 +16,7 @@ export default async function CartPage() {
     slug: i.product.slug,
     title: i.product.title,
     variantName: i.variant?.name ?? null,
-    price: i.product.price,
+    price: i.variant?.price ?? i.product.price,
     compareAtPrice: i.product.compareAtPrice,
     image: i.product.images[0]?.url ?? null,
     qty: i.qty,

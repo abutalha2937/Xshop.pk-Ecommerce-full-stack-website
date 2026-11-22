@@ -68,7 +68,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             <p className="text-xs text-gray-600">📞 {formatPkPhone(phone)}</p>
             {email && <p className="text-xs text-gray-600 break-all">✉️ {email}</p>}
             <p className="text-xs text-gray-600">📍 {order.address}{order.area ? `, ${order.area}` : ""}, {order.city}{order.landmark ? ` (${order.landmark})` : ""}</p>
-            {order.notes && <p className="text-xs text-gray-500 italic bg-brand-surface rounded-lg p-2">"{order.notes}"</p>}
+            {order.notes && <p className="text-xs text-gray-500 italic bg-brand-surface rounded-lg p-2">&ldquo;{order.notes}&rdquo;</p>}
           </div>
 
           <div className="bg-white border border-brand-border rounded-3xl p-5 space-y-3">

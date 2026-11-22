@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Category } from "@prisma/client";
 
 export default function ShopFilters({
@@ -23,7 +24,7 @@ export default function ShopFilters({
 
       <div className="flex items-center justify-between">
         <h3 className="font-extrabold text-sm uppercase tracking-wider">Filters</h3>
-        <a href="/shop" className="text-xs font-bold text-brand-red hover:underline">Reset</a>
+        <Link href="/shop" className="text-xs font-bold text-brand-red hover:underline">Reset</Link>
       </div>
 
       <div>

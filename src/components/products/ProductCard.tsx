@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Star } from "lucide-react";
 import { formatPKR, discountPct } from "@/lib/utils";
 import ProductActions from "./ProductActions";
 

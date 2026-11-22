@@ -1,15 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { bulkProductAction } from "@/features/admin/products";
 
 export default function ProductBulkBar() {
-  const [ids, setIds] = useState<string[]>([]);
-
   const collect = () => {
-    const checked = Array.from(document.querySelectorAll<HTMLInputElement>(".prod-check:checked")).map((c) => c.value);
-    setIds(checked);
-    return checked;
+    return Array.from(document.querySelectorAll<HTMLInputElement>(".prod-check:checked")).map((c) => c.value);
   };
 
   const run = async (action: "delete" | "publish" | "unpublish" | "featured") => {

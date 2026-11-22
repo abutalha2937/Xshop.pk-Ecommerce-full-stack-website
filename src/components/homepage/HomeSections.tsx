@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Users, Truck, ShieldCheck, Banknote, Play } from "lucide-react";
+import { Users, Truck, ShieldCheck, Banknote, Play } from "lucide-react";
 import { prisma } from "@/lib/db";
 import ProductCard, { type ProductCardData } from "@/components/products/ProductCard";
 import HeroCarousel, { type HeroSlideData } from "./HeroCarousel";

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Heart, ShoppingBag, Zap } from "lucide-react";
+import { Heart, Zap } from "lucide-react";
 import { addToCartAction } from "@/features/cart/actions";
 import { toggleWishlistAction } from "@/features/wishlist/actions";
 import { useCartStore } from "@/store/cart";

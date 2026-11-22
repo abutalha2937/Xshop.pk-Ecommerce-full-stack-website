@@ -51,7 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   ]);
 
   const cartCount = items.reduce((s, i) => s + i.qty, 0);
-  const cartTotal = items.reduce((s, i) => s + i.qty * i.product.price, 0);
+  const cartTotal = items.reduce((s, i) => s + i.qty * (i.variant?.price ?? i.product.price), 0);
 
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>

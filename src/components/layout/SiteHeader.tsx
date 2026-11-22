@@ -62,7 +62,11 @@ export default function SiteHeader({
   const liveWishlist = storeWishlist || wishlistCount;
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => setMobileOpen(false), [pathname]);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setMobileOpen(false);
+  }
 
   // Hide on scroll down, reveal on scroll up, glass effect when scrolled
   useEffect(() => {
@@ -79,11 +83,7 @@ export default function SiteHeader({
 
   useEffect(() => {
     if (debounce.current) clearTimeout(debounce.current);
-    if (!query.trim()) {
-      setHits([]);
-      setShowHits(false);
-      return;
-    }
+    if (!query.trim()) return;
     debounce.current = setTimeout(async () => {
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
@@ -182,7 +182,7 @@ export default function SiteHeader({
                   Search
                 </button>
               </div>
-              {showHits && (
+              {showHits && query.trim() !== "" && (
                 <div className="absolute left-0 right-0 mt-2 bg-white border border-brand-border rounded-2xl shadow-2xl overflow-hidden z-50">
                   {hits.length === 0 ? (
                     <p className="p-4 text-sm text-gray-500">No products found for “{query}”</p>
@@ -336,7 +336,7 @@ export default function SiteHeader({
               />
               <button onClick={() => setSearchOpen(false)} className="px-3 py-2.5 bg-brand-graphite text-white text-xs font-bold rounded-xl">Done</button>
             </div>
-            {hits.length > 0 && (
+            {query.trim() !== "" && hits.length > 0 && (
               <div className="mt-3 max-h-72 overflow-y-auto divide-y divide-brand-border">
                 {hits.slice(0, 8).map((h) => (
                   <Link key={h.id} href={`/product/${h.slug}`} onClick={() => setSearchOpen(false)} className="flex items-center gap-3 py-2.5">

@@ -1,12 +1,10 @@
 import { z } from "zod";
+import { formatPkPhone } from "@/lib/utils";
 
 export const phoneSchema = z
   .string()
-  .transform((v) => v.replace(/\D/g, ""))
-  .refine((v) => {
-    const local = v.startsWith("92") ? "0" + v.slice(2) : v;
-    return /^03\d{9}$/.test(local);
-  }, "Enter a valid Pakistani mobile number (03XX-XXXXXXX)");
+  .transform((v) => formatPkPhone(v))
+  .refine((v) => /^03\d{9}$/.test(v), "Enter a valid Pakistani mobile number (03XX-XXXXXXX)");
 
 export const checkoutSchema = z.object({
   name: z.string().min(2, "Full name is required").max(120),

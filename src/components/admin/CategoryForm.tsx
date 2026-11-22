@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { saveCategoryAction } from "@/features/admin/crud";
 
 export default function CategoryForm({ category, parents }: {
@@ -36,7 +37,7 @@ export default function CategoryForm({ category, parents }: {
       {state && !state.ok && <p className="text-sm font-bold text-brand-red">{state.error}</p>}
       <div className="flex gap-3">
         <button disabled={pending} className="px-8 py-3 bg-brand-red hover:bg-brand-red-hover text-white font-extrabold text-sm rounded-xl disabled:opacity-60">{pending ? "Saving…" : "Save"}</button>
-        <a href="/admin/categories" className="px-6 py-3 bg-white border border-brand-border font-bold text-sm rounded-xl">Cancel</a>
+        <Link href="/admin/categories" className="px-6 py-3 bg-white border border-brand-border font-bold text-sm rounded-xl">Cancel</Link>
       </div>
     </form>
   );

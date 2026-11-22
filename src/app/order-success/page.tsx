@@ -25,7 +25,7 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
           <p className="text-xs text-gray-500 mt-4">Pay cash when your parcel arrives. Track anytime with your order number + phone.</p>
         </>
       ) : (
-        <p className="text-sm text-gray-500 mt-2">We couldn't find that order — contact support with your details.</p>
+        <p className="text-sm text-gray-500 mt-2">We couldn&apos;t find that order — contact support with your details.</p>
       )}
       <div className="flex items-center justify-center gap-3 mt-8">
         <Link href={order ? `/track-order?order=${order.orderNumber}` : "/track-order"} className="px-6 py-3 bg-brand-graphite text-white text-xs font-extrabold rounded-xl">Track Order</Link>

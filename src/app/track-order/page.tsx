@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, formatPkPhone } from "@/lib/utils";
 import TrackOrderForm from "@/components/track/TrackOrderForm";
 import { Package, CheckCircle2 } from "lucide-react";
 
@@ -21,12 +21,13 @@ export default async function TrackOrderPage({ searchParams }: { searchParams: P
   const sp = await searchParams;
   let order = null;
   if (sp.order && sp.phone) {
+    const phone = formatPkPhone(sp.phone);
     order = await prisma.order.findFirst({
       where: {
         orderNumber: { equals: sp.order.toUpperCase() },
-        OR: [{ guestPhone: sp.phone }, { customer: { phone: sp.phone } }],
+        OR: [{ guestPhone: phone }, { customer: { phone } }],
       },
-      include: { items: true, statusHistory: { orderBy: { createdAt: "asc" } } },
+      include: { items: true, customer: { select: { name: true } }, statusHistory: { orderBy: { createdAt: "asc" } } },
     });
   }
 
@@ -54,7 +55,7 @@ export default async function TrackOrderPage({ searchParams }: { searchParams: P
                 Order ID: <strong className="text-brand-graphite">{order.orderNumber}</strong>
                 {order.trackingNumber && <> • AWB: <strong className="text-brand-red">{order.trackingNumber}</strong></>}
               </span>
-              <h2 className="font-display font-extrabold text-xl mt-0.5">{order.guestName ?? order.customerId} — {order.city}</h2>
+              <h2 className="font-display font-extrabold text-xl mt-0.5">{order.guestName ?? order.customer?.name ?? "Customer"} — {order.city}</h2>
               <p className="text-xs text-gray-500">{order.address}</p>
             </div>
             <div className="text-right">

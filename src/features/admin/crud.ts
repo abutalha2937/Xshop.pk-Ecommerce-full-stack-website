@@ -189,7 +189,7 @@ export async function saveFaqAction(_prev: unknown, formData: FormData): Promise
 }
 
 export async function deleteFaqAction(id: string): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  await requireAdmin();
   await prisma.faq.delete({ where: { id } });
   revalidatePath("/admin/content");
   return ok;
@@ -257,7 +257,7 @@ export async function saveHeroSlideAction(_prev: unknown, formData: FormData): P
 }
 
 export async function deleteHeroSlideAction(id: string): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  await requireAdmin();
   await prisma.heroSlide.delete({ where: { id } });
   revalidatePath("/admin/banners");
   return ok;
@@ -283,7 +283,7 @@ export async function saveBannerAction(_prev: unknown, formData: FormData): Prom
 }
 
 export async function deleteBannerAction(id: string): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  await requireAdmin();
   await prisma.banner.delete({ where: { id } });
   revalidatePath("/admin/banners");
   return ok;
@@ -320,7 +320,7 @@ export async function saveMenuItemAction(_prev: unknown, formData: FormData): Pr
 }
 
 export async function deleteMenuItemAction(id: string): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  await requireAdmin();
   await prisma.menuItem.delete({ where: { id } });
   revalidatePath("/admin/content");
   revalidatePath("/", "layout");
@@ -347,7 +347,7 @@ export async function saveCityAction(_prev: unknown, formData: FormData): Promis
 }
 
 export async function deleteCityAction(id: string): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  await requireAdmin();
   await prisma.city.delete({ where: { id } });
   revalidatePath("/admin/settings");
   return ok;

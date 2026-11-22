@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { getSettings } from "@/lib/settings";
 import SupportTabs from "@/components/support/SupportTabs";
 import RmaForm from "@/components/support/RmaForm";

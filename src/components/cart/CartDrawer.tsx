@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X, Trash2, ShoppingBag, Truck } from "lucide-react";
-import { formatPKR, discountPct } from "@/lib/utils";
+import { formatPKR } from "@/lib/utils";
 import { updateCartItemAction, removeCartItemAction } from "@/features/cart/actions";
 import { useCartStore } from "@/store/cart";
 import { useRouter } from "next/navigation";
@@ -50,7 +50,9 @@ export default function CartDrawer({
   };
 
   useEffect(() => {
-    if (open) load();
+    if (!open) return;
+    const t = setTimeout(load, 0);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 

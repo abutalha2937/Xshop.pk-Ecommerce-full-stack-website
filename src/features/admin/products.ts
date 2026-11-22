@@ -8,7 +8,7 @@ import { slugify } from "@/lib/utils";
 import { requireAdmin, logAdminAction } from "./auth";
 
 async function uniqueSlug(base: string, excludeId?: string) {
-  let slug = slugify(base) || "product";
+  const slug = slugify(base) || "product";
   let i = 1;
   while (true) {
     const existing = await prisma.product.findFirst({ where: { slug: i === 1 ? slug : `${slug}-${i}`, id: excludeId ? { not: excludeId } : undefined } });

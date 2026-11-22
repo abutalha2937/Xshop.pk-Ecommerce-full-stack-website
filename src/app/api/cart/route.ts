@@ -6,7 +6,7 @@ import { ensureSessionToken } from "@/lib/auth";
 export async function GET() {
   const { items } = await getCartWithProducts();
   const count = items.reduce((s, i) => s + i.qty, 0);
-  const total = items.reduce((s, i) => s + i.qty * i.product.price, 0);
+  const total = items.reduce((s, i) => s + i.qty * (i.variant?.price ?? i.product.price), 0);
   return NextResponse.json({
     count,
     total,
@@ -18,7 +18,7 @@ export async function GET() {
       title: i.product.title,
       slug: i.product.slug,
       variantName: i.variant?.name ?? null,
-      price: i.product.price,
+      price: i.variant?.price ?? i.product.price,
       compareAtPrice: i.product.compareAtPrice,
       image: i.product.images[0]?.url ?? null,
     })),

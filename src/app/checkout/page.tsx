@@ -4,7 +4,6 @@ import { getCustomerSession } from "@/lib/auth";
 import { getSetting } from "@/lib/settings";
 import { prisma } from "@/lib/db";
 import CheckoutForm from "@/components/checkout/CheckoutForm";
-import { formatPKR } from "@/lib/utils";
 
 export const metadata = { title: "Checkout" };
 

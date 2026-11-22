@@ -99,9 +99,9 @@ export async function placeOrderAction(formData: FormData) {
   // ---- Customer / guest ----
   const sessionCustomer = await getCustomerSession();
   let customerId = sessionCustomer?.id ?? null;
-  let guestName = data.name;
-  let guestPhone = data.phone;
-  let guestEmail = data.email || null;
+  const guestName = data.name;
+  const guestPhone = data.phone;
+  const guestEmail = data.email || null;
 
   if (data.createAccount) {
     if (!data.password) return { ok: false, error: "Password required to create account" };

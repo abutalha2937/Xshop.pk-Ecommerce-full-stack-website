@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { saveProductAction } from "@/features/admin/products";
 
 type Variant = { id?: string; name: string; sku: string; price: string; stock: string; isActive: boolean };
@@ -173,7 +174,7 @@ export default function ProductForm({
         <button disabled={pending} className="px-8 py-3.5 bg-brand-red hover:bg-brand-red-hover text-white font-extrabold text-sm rounded-xl transition disabled:opacity-60">
           {pending ? "Saving…" : product ? "Save Changes" : "Create Product"}
         </button>
-        <a href="/admin/products" className="px-6 py-3.5 bg-white border border-brand-border font-bold text-sm rounded-xl">Cancel</a>
+        <Link href="/admin/products" className="px-6 py-3.5 bg-white border border-brand-border font-bold text-sm rounded-xl">Cancel</Link>
       </div>
     </form>
   );

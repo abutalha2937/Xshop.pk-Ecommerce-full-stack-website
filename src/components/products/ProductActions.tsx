@@ -9,7 +9,6 @@ import { useCartStore } from "@/store/cart";
 
 export default function ProductActions({
   productId,
-  slug,
   variantId,
   compact = false,
   initialWishlisted = false,
