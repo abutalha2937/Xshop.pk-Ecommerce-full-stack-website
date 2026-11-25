@@ -11,7 +11,6 @@ const field =
 export default function AuthForms() {
   const [tab, setTab] = useState<"login" | "register">("login");
   const [showPw, setShowPw] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [loginState, loginAction2, loginPending] = useActionState(loginAction, null);
   const [regState, regAction, regPending] = useActionState(registerAction, null);
 
@@ -99,19 +98,6 @@ export default function AuthForms() {
             </button>
           </form>
         )}
-
-        {/* social */}
-        <div className="mt-7">
-          <p className="text-[11px] text-gray-400 text-center font-bold">
-            {tab === "login" ? "Or sign in using" : "Or sign up using"}
-          </p>
-          <div className="flex items-center justify-center gap-3 mt-3">
-            <button type="button" onClick={() => setNotice("Facebook login is coming soon")} className="w-10 h-10 rounded-full bg-[#1877F2] text-white font-extrabold text-sm hover:opacity-90 transition" aria-label="Sign in with Facebook">f</button>
-            <button type="button" onClick={() => setNotice("X login is coming soon")} className="w-10 h-10 rounded-full bg-black text-white font-extrabold text-sm hover:opacity-90 transition" aria-label="Sign in with X">𝕏</button>
-            <button type="button" onClick={() => setNotice("Google login is coming soon")} className="w-10 h-10 rounded-full bg-white border border-brand-border text-[#DB4437] font-extrabold text-sm hover:bg-gray-50 transition" aria-label="Sign in with Google">G</button>
-          </div>
-          {notice && <p className="text-[11px] text-gray-500 text-center mt-2.5">{notice}</p>}
-        </div>
 
         <p className="text-center text-xs text-gray-500 mt-7">
           {tab === "login" ? "New to XSHOP? " : "Already have an account? "}
