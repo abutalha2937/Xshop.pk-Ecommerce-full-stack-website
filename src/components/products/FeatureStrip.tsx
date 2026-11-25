@@ -7,9 +7,15 @@
 export default function FeatureStrip({ images, title }: { images: string[]; title: string }) {
   if (images.length === 0) return null;
 
+  const cols =
+    images.length >= 4 ? "md:grid-cols-4"
+    : images.length === 3 ? "md:grid-cols-3"
+    : images.length === 2 ? "md:grid-cols-2"
+    : "md:grid-cols-1";
+
   return (
-    <section className="relative left-1/2 mt-10 w-screen -translate-x-1/2 overflow-hidden px-3 sm:px-6 lg:px-10">
-      <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar md:grid md:grid-cols-4 md:overflow-visible md:snap-none">
+    <section className="relative left-1/2 mt-10 w-screen -translate-x-1/2 overflow-hidden px-2 sm:px-4 lg:px-6">
+      <div className={`flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar md:grid ${cols} md:overflow-visible md:snap-none`}>
         {images.map((src, i) => (
           <div
             key={src}
