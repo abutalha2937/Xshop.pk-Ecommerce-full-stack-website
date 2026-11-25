@@ -84,35 +84,37 @@ export default function PurchasePanel({
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-3 pt-1">
-        <div className="flex items-center justify-between sm:justify-start bg-brand-surface border border-brand-border rounded-xl px-3 py-2">
-          <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-8 h-8 rounded-lg hover:bg-white font-extrabold text-base">−</button>
-          <span className="px-4 font-extrabold text-sm">{qty}</span>
-          <button onClick={() => setQty((q) => Math.min(Math.max(1, available), q + 1))} className="w-8 h-8 rounded-lg hover:bg-white font-extrabold text-base">+</button>
-        </div>
+      <div className="space-y-3 pt-1">
+        <div className="flex gap-3">
+          <div className="flex items-center justify-between bg-brand-surface border border-brand-border rounded-full px-3 py-2">
+            <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-8 h-8 rounded-lg hover:bg-white font-extrabold text-base">−</button>
+            <span className="px-4 font-extrabold text-sm">{qty}</span>
+            <button onClick={() => setQty((q) => Math.min(Math.max(1, available), q + 1))} className="w-8 h-8 rounded-lg hover:bg-white font-extrabold text-base">+</button>
+          </div>
 
-        <button
-          onClick={() => doAdd(false)}
-          disabled={pending || outOfStock || available <= 0}
-          className="flex-1 py-3.5 px-6 bg-brand-graphite hover:bg-brand-graphite-light text-white font-extrabold text-sm rounded-xl transition disabled:opacity-50"
-        >
-          {pending ? "Adding…" : "Add to Cart"}
-        </button>
+          <button
+            onClick={() => doAdd(false)}
+            disabled={pending || outOfStock || available <= 0}
+            className="flex-1 py-3.5 px-6 bg-brand-graphite hover:bg-brand-graphite-light text-white font-extrabold text-sm rounded-full transition disabled:opacity-50"
+          >
+            {pending ? "Adding…" : "Add to Cart"}
+          </button>
+          <button
+            onClick={wish}
+            aria-label="Wishlist"
+            className={`px-4 rounded-full border transition ${
+              wishlisted ? "bg-brand-red text-white border-brand-red" : "bg-white text-brand-graphite border-brand-border hover:border-brand-red hover:text-brand-red"
+            }`}
+          >
+            <Heart className={`w-5 h-5 ${wishlisted ? "fill-current" : ""}`} />
+          </button>
+        </div>
         <button
           onClick={() => doAdd(true)}
           disabled={pending || outOfStock || available <= 0}
-          className="flex-1 py-3.5 px-6 bg-brand-red hover:bg-brand-red-hover text-white font-extrabold text-sm rounded-xl shadow-lg shadow-brand-red/25 transition disabled:opacity-50"
+          className="w-full py-4 px-6 bg-brand-red hover:bg-brand-red-hover text-white font-extrabold text-sm rounded-full shadow-lg shadow-brand-red/25 transition disabled:opacity-50"
         >
           <span className="inline-flex items-center gap-1.5"><Zap className="w-4 h-4" /> Buy COD Now</span>
-        </button>
-        <button
-          onClick={wish}
-          aria-label="Wishlist"
-          className={`px-4 rounded-xl border transition ${
-            wishlisted ? "bg-brand-red text-white border-brand-red" : "bg-white text-brand-graphite border-brand-border hover:border-brand-red hover:text-brand-red"
-          }`}
-        >
-          <Heart className={`w-5 h-5 ${wishlisted ? "fill-current" : ""}`} />
         </button>
       </div>
       {msg && <p className="text-xs font-bold text-brand-red">{msg}</p>}

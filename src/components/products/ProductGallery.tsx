@@ -10,9 +10,25 @@ export default function ProductGallery({ images, title }: { images: string[]; ti
   const current = images[idx] ?? images[0];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col-reverse md:flex-row gap-3 md:gap-4">
+      {images.length > 1 && (
+        <div className="flex md:flex-col gap-2 overflow-x-auto no-scrollbar md:overflow-y-auto md:w-20 lg:w-24 shrink-0 md:max-h-[560px]">
+          {images.map((img, i) => (
+            <button
+              key={i}
+              onClick={() => setIdx(i)}
+              className={`shrink-0 w-16 h-16 md:w-full md:h-auto md:aspect-square p-1 rounded-xl border transition ${
+                idx === i ? "border-brand-red bg-white" : "border-brand-border bg-brand-surface hover:border-brand-graphite"
+              }`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img} alt={`${title} ${i + 1}`} className="w-full h-full object-cover rounded-lg" />
+            </button>
+          ))}
+        </div>
+      )}
       <div
-        className="bg-brand-surface border border-brand-border rounded-3xl p-4 sm:p-6 relative overflow-hidden"
+        className="flex-1 bg-brand-surface border border-brand-border rounded-3xl relative overflow-hidden"
         onMouseMove={(e) => {
           if (!zoom) return;
           const r = e.currentTarget.getBoundingClientRect();
@@ -24,7 +40,7 @@ export default function ProductGallery({ images, title }: { images: string[]; ti
         onMouseEnter={() => setZoom(true)}
         onMouseLeave={() => setZoom(false)}
       >
-        <div className="w-full h-72 sm:h-96 rounded-2xl overflow-hidden bg-white border border-brand-border relative">
+        <div className="w-full aspect-square md:aspect-[4/4.4] overflow-hidden relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={current}
@@ -34,20 +50,6 @@ export default function ProductGallery({ images, title }: { images: string[]; ti
           />
         </div>
       </div>
-      {images.length > 1 && (
-        <div className="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
-          {images.map((img, i) => (
-            <button
-              key={i}
-              onClick={() => setIdx(i)}
-              className={`p-1.5 rounded-2xl border transition ${idx === i ? "border-brand-red bg-brand-graphite" : "border-brand-border bg-brand-surface hover:border-brand-graphite"}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt={`${title} ${i + 1}`} className="w-full h-14 sm:h-16 object-cover rounded-xl" />
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

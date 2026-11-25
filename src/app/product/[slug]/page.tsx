@@ -60,6 +60,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const pct = discountPct(product.price, product.compareAtPrice);
   const savings = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice - product.price : 0;
   const specs = (product.specs ?? {}) as Record<string, string>;
+  const viewers = 30 + (product.id.split("").reduce((s, c) => s + c.charCodeAt(0), 0) % 55);
   const totalStock = product.variants.length > 0
     ? product.variants.reduce((s, v) => s + v.stock, 0)
     : product.stock;
@@ -107,27 +108,24 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-7">
           <ProductGallery images={galleryImages} title={product.title} />
         </div>
 
-        <div className="lg:col-span-6 space-y-5">
+        <div className="lg:col-span-5 space-y-5">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-wider text-brand-red">
               {product.brand?.name ?? "XSHOP.PK"} • {product.category?.name}
             </span>
             <h1 className="font-display font-extrabold text-2xl sm:text-4xl mt-1 leading-tight">{product.title}</h1>
             {product.shortDesc && (
-              <p className="mt-2 px-3 py-1.5 rounded-xl bg-brand-surface border border-brand-border text-xs font-bold inline-block">{product.shortDesc}</p>
+              <p className="mt-2 text-sm text-gray-600 leading-relaxed">{product.shortDesc}</p>
             )}
             <div className="flex flex-wrap items-center gap-3 mt-2.5 text-xs sm:text-sm">
               <span className="text-amber-500 font-extrabold inline-flex items-center gap-1">
                 <Star className="w-4 h-4 fill-current" /> {product.ratingAvg?.toFixed(1) ?? "—"}
               </span>
               <span className="text-gray-400">({product.ratingCount} reviews)</span>
-              <span className={`px-2 py-0.5 rounded font-bold text-xs ${totalStock > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-brand-red"}`}>
-                {totalStock > 0 ? `${totalStock > 20 ? "20+" : totalStock} Units In Stock` : "Sold Out"}
-              </span>
             </div>
           </div>
 
@@ -136,13 +134,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {product.compareAtPrice && product.compareAtPrice > product.price && (
               <>
                 <span className="text-base text-gray-400 line-through">{formatPKR(product.compareAtPrice)}</span>
-                {pct > 0 && <span className="px-2.5 py-1 rounded-lg bg-brand-red text-white text-xs font-extrabold">-{pct}% OFF</span>}
+                {pct > 0 && <span className="px-2.5 py-1 rounded-lg bg-brand-red text-white text-xs font-extrabold">Save {pct}%</span>}
                 <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">You save {formatPKR(savings)}</span>
               </>
             )}
           </div>
-
-          <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{product.description ?? ""}</p>
 
           <PurchasePanel
             productId={product.id}
@@ -153,6 +149,20 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             outOfStock={totalStock <= 0}
             initialWishlisted={wishIds.includes(product.id)}
           />
+
+          {/* Availability — BEME-style stock status */}
+          <div className="space-y-2.5 pt-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-extrabold">Availability</span>
+              <span className={`px-2.5 py-1 rounded-full font-bold text-xs ${totalStock > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-brand-red"}`}>
+                {totalStock > 0 ? `${totalStock > 20 ? "20+" : totalStock} in stock` : "Sold out"}
+              </span>
+            </div>
+            <div className={`rounded-lg px-3 py-2 text-center text-[11px] font-bold ${totalStock > 0 ? "bg-emerald-500/90 text-white" : "bg-red-50 text-brand-red"}`}>
+              {totalStock > 0 ? "in stock and ready to ship" : "currently unavailable"}
+            </div>
+            <p className="text-[11px] text-gray-500 text-center">👁 {viewers} people viewing this product</p>
+          </div>
 
           {product.warranty && (
             <p className="text-xs text-gray-500">Warranty: <strong>{product.warranty}</strong></p>
