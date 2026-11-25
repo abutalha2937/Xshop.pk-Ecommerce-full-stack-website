@@ -11,13 +11,7 @@ export const metadata = { title: "My Account" };
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const customer = await getCustomerSession();
   if (!customer) {
-    return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <h1 className="font-display font-extrabold text-2xl sm:text-3xl mb-2">Customer Account</h1>
-        <p className="text-sm text-gray-500 mb-8">Sign in to view orders & wishlist â€” or keep shopping as a guest.</p>
-        <AuthForms />
-      </div>
-    );
+    return <AuthForms />;
   }
 
   const { tab } = await searchParams;
