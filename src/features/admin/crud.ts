@@ -403,3 +403,26 @@ export async function moderateRmaAction(id: string, status: string): Promise<Act
   revalidatePath("/admin/corporate");
   return ok;
 }
+// ---------- Integrations / Pixels ----------
+
+const INTEGRATION_KEYS = [
+  "metaPixelId",
+  "ga4MeasurementId",
+  "gtmId",
+  "tiktokPixelId",
+  "googleSiteVerification",
+  "bingSiteVerification",
+  "customHeadHtml",
+];
+
+export async function saveIntegrationsAction(_prev: unknown, formData: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  for (const key of INTEGRATION_KEYS) {
+    const value = String(formData.get(key) ?? "").trim();
+    await prisma.storeSetting.upsert({ where: { key }, update: { value }, create: { key, value } });
+  }
+  await logAdminAction(admin.id, "integrations.update", "settings");
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/integrations");
+  return ok;
+}

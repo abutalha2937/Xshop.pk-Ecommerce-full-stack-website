@@ -7,6 +7,7 @@ import PurchasePanel from "@/components/products/PurchasePanel";
 import DeliveryBox from "@/components/products/DeliveryBox";
 import ReviewForm from "@/components/products/ReviewForm";
 import ProductCard, { type ProductCardData } from "@/components/products/ProductCard";
+import { ViewItemTrack } from "@/components/analytics/TrackEvents";
 import { getWishlistIds } from "@/features/wishlist/actions";
 import { Star } from "lucide-react";
 
@@ -88,6 +89,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 pb-28 lg:pb-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ViewItemTrack item={{ id: product.id, name: product.title, price: product.price }} />
 
       <nav className="text-xs text-gray-500 font-medium mb-6">
         <Link href="/" className="hover:text-brand-red">Home</Link>
@@ -141,6 +143,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
           <PurchasePanel
             productId={product.id}
+            productTitle={product.title}
+            basePrice={product.price}
             variants={product.variants.map((v) => ({ id: v.id, name: v.name, stock: v.stock, price: v.price }))}
             maxStock={product.stock}
             outOfStock={totalStock <= 0}

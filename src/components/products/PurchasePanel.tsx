@@ -5,16 +5,21 @@ import { useRouter } from "next/navigation";
 import { Heart, Zap } from "lucide-react";
 import { addToCartAction } from "@/features/cart/actions";
 import { toggleWishlistAction } from "@/features/wishlist/actions";
+import { trackAddToCart } from "@/lib/analytics";
 import { useCartStore } from "@/store/cart";
 
 export default function PurchasePanel({
   productId,
+  productTitle,
+  basePrice,
   variants,
   maxStock,
   outOfStock,
   initialWishlisted,
 }: {
   productId: string;
+  productTitle: string;
+  basePrice: number;
   variants: { id: string; name: string; stock: number; price: number | null }[];
   maxStock: number;
   outOfStock: boolean;
@@ -35,6 +40,7 @@ export default function PurchasePanel({
     startTransition(async () => {
       const res = await addToCartAction(productId, variantId, qty);
       if (res.ok) {
+        trackAddToCart([{ id: productId, name: productTitle, price: selected?.price ?? basePrice, qty, variant: selected?.name ?? null }]);
         setMsg(thenCheckout ? null : "Added to cart!");
         router.refresh();
         if (thenCheckout) router.push("/checkout");

@@ -4,6 +4,7 @@ import { getCustomerSession } from "@/lib/auth";
 import { getSetting } from "@/lib/settings";
 import { prisma } from "@/lib/db";
 import CheckoutForm from "@/components/checkout/CheckoutForm";
+import { BeginCheckoutTrack } from "@/components/analytics/TrackEvents";
 
 export const metadata = { title: "Checkout" };
 
@@ -16,6 +17,7 @@ export default async function CheckoutPage() {
   const defaultFee = Number(await getSetting("defaultShippingFee", "250"));
 
   const lines = items.map((i) => ({
+    id: i.product.id,
     title: i.product.title,
     variantName: i.variant?.name ?? null,
     qty: i.qty,
@@ -30,6 +32,7 @@ export default async function CheckoutPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <BeginCheckoutTrack items={lines.map((l) => ({ id: l.id, name: l.title, price: l.price, qty: l.qty, variant: l.variantName }))} value={total} />
       <h1 className="font-display font-extrabold text-2xl sm:text-3xl mb-2">Pakistani 1-Page Checkout</h1>
       <p className="text-xs sm:text-sm text-gray-500 mb-6">Cash on Delivery • No account needed • Prices verified at order placement</p>
       <CheckoutForm

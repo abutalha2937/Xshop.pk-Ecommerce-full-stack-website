@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin, adminLogoutAction } from "@/features/admin/auth";
 import {
   LayoutDashboard, Package, FolderTree, ShoppingCart, Users, Ticket,
-  FileText, Image, Settings, Star, Building2, RotateCcw, Store, LogOut, Menu,
+  FileText, Image, Settings, Star, Building2, RotateCcw, Store, LogOut, Menu, Puzzle,
 } from "lucide-react";
 
 const NAV = [
@@ -17,6 +17,7 @@ const NAV = [
   { href: "/admin/content", label: "Content & CMS", icon: FileText },
   { href: "/admin/banners", label: "Banners & Hero", icon: Image },
   { href: "/admin/corporate", label: "Corporate & RMA", icon: Building2 },
+  { href: "/admin/integrations", label: "Integrations", icon: Puzzle },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

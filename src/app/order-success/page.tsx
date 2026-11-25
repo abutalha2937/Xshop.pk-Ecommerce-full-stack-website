@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatPKR } from "@/lib/utils";
+import { PurchaseTrack } from "@/components/analytics/TrackEvents";
 import { CheckCircle2, Package, Truck, MapPin } from "lucide-react";
 
 export const metadata = { title: "Order Confirmed" };
@@ -11,6 +12,13 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+      {order && (
+        <PurchaseTrack
+          orderId={order.orderNumber}
+          value={order.total}
+          items={order.items.map((i) => ({ id: i.productId, name: i.title, price: i.price, qty: i.qty, variant: i.variantName }))}
+        />
+      )}
       <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
       <h1 className="font-display font-extrabold text-3xl">Order Placed Successfully!</h1>
       {order ? (

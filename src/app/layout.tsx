@@ -10,6 +10,7 @@ import Footer from "@/components/layout/Footer";
 import MobileDock from "@/components/layout/MobileDock";
 import CartBadgeSync from "@/components/layout/CartBadgeSync";
 import CartDrawerHost from "@/components/cart/CartDrawerHost";
+import TrackingScripts from "@/components/analytics/TrackingScripts";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -23,14 +24,23 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: {
-    default: "XSHOP.PK | Pakistan's Premier Mobile Stands, Audio & Smart Tech Store",
-    template: "%s | XSHOP.PK",
-  },
-  description:
-    "XSHOP.PK — Pakistan's D2C store for MagSafe stands, ANC earbuds, powerbanks, GaN chargers and more. Cash on Delivery nationwide.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSettings();
+  return {
+    title: {
+      default: "XSHOP.PK | Pakistan's Premier Mobile Stands, Audio & Smart Tech Store",
+      template: "%s | XSHOP.PK",
+    },
+    description:
+      "XSHOP.PK — Pakistan's D2C store for MagSafe stands, ANC earbuds, powerbanks, GaN chargers and more. Cash on Delivery nationwide.",
+    verification: {
+      google: s.googleSiteVerification?.trim() || undefined,
+      other: s.bingSiteVerification?.trim()
+        ? { "msvalidate.01": s.bingSiteVerification.trim() }
+        : undefined,
+    },
+  };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [settings, menuItems, customer, { items }, wishlistCount] = await Promise.all([
@@ -56,6 +66,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-white text-brand-graphite pb-24 lg:pb-0">
+        <TrackingScripts />
         <CartBadgeSync count={cartCount} total={cartTotal} wishlistCount={wishlistCount} />
         <SiteHeader
           announcement={settings.announcementText ?? "Nationwide Cash on Delivery Across Pakistan • Free Shipping Over Rs. 3,000"}
