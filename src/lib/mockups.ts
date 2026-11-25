@@ -5,7 +5,7 @@ export type MockupStyle = (typeof MOCKUP_STYLES)[number];
 
 const CANVAS = 1600;
 
-export type MockupText = { headline?: string; subline?: string };
+export type MockupText = { headline?: string; subline?: string; focus?: "full" | "left" | "right" | "zoom" };
 
 async function loadCutout(input: Buffer, scale: number, enlarge = false) {
   const buf = await sharp(input)
@@ -101,11 +101,25 @@ async function featureCard(
   text: MockupText,
   colors: { from: string; to: string; fg: string }
 ): Promise<Buffer> {
+  // Optional focus crop: punch into one region of the cutout so a single
+  // photo can yield "detail shot" cards like BEME's per-feature close-ups.
+  let source = input;
+  const focus = text.focus ?? "full";
+  if (focus !== "full") {
+    const trimmed = await sharp(input).trim().toBuffer();
+    const tm = await sharp(trimmed).metadata();
+    const tw = tm.width ?? 0;
+    const th = tm.height ?? 0;
+    const w = Math.round(tw * 0.62);
+    const l = focus === "left" ? 0 : focus === "right" ? tw - w : Math.round((tw - w) / 2);
+    source = await sharp(trimmed).extract({ left: l, top: 0, width: w, height: th }).toBuffer();
+  }
+
   // Product fills the card edge-to-edge like BEME: sized to the full card
   // width (or 74% of its height), bottom edge bleeding slightly past the frame.
   const boxW = Math.round(CANVAS * 1.02);
   const boxH = Math.round(CANVAS * 0.74);
-  const buf = await sharp(input)
+  const buf = await sharp(source)
     .trim()
     .resize({ width: boxW, height: boxH, fit: "inside" })
     .png()
