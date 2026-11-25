@@ -20,7 +20,7 @@ export default async function CategoriesPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <h1 className="font-display font-extrabold text-3xl mb-2">Shop By Collection</h1>
       <p className="text-sm text-gray-500 mb-8">{categories.length} collections of certified Pakistani tech gear</p>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">

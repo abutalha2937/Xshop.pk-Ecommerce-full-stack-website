@@ -14,7 +14,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     return (
       <div className="max-w-3xl mx-auto px-4 py-12">
         <h1 className="font-display font-extrabold text-2xl sm:text-3xl mb-2">Customer Account</h1>
-        <p className="text-sm text-gray-500 mb-8">Sign in to view orders & wishlist — or keep shopping as a guest.</p>
+        <p className="text-sm text-gray-500 mb-8">Sign in to view orders & wishlist â€” or keep shopping as a guest.</p>
         <AuthForms />
       </div>
     );
@@ -37,12 +37,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   ]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="pb-6 border-b border-brand-border mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-xs font-extrabold uppercase text-brand-red">Customer Portal</span>
           <h1 className="font-display font-extrabold text-2xl sm:text-3xl">{customer.name}</h1>
-          <p className="text-xs text-gray-500">{customer.email ?? ""} • {customer.phone}</p>
+          <p className="text-xs text-gray-500">{customer.email ?? ""} â€¢ {customer.phone}</p>
         </div>
         <form action={logoutAction}>
           <button className="px-4 py-2.5 bg-brand-surface border border-brand-border hover:bg-brand-red hover:text-white text-xs font-extrabold rounded-xl transition inline-flex items-center gap-1.5">
@@ -76,8 +76,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <div>
                   <span className="font-extrabold text-sm">{o.orderNumber}</span>
                   <span className="ml-2 px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-bold capitalize">{o.status.replace(/_/g, " ")}</span>
-                  <p className="text-xs text-gray-600 mt-1">{o.items.map((i) => `${i.qty}× ${i.title}`).join(", ")}</p>
-                  <p className="text-xs font-bold mt-1">Total: {formatPKR(o.total)} • {o.createdAt.toLocaleDateString("en-PK")}</p>
+                  <p className="text-xs text-gray-600 mt-1">{o.items.map((i) => `${i.qty}Ã— ${i.title}`).join(", ")}</p>
+                  <p className="text-xs font-bold mt-1">Total: {formatPKR(o.total)} â€¢ {o.createdAt.toLocaleDateString("en-PK")}</p>
                 </div>
                 <Link href={`/track-order?order=${o.orderNumber}&phone=${encodeURIComponent(o.guestPhone ?? customer.phone)}`} className="px-4 py-2 bg-brand-graphite hover:bg-brand-red text-white text-xs font-bold rounded-xl transition text-center">
                   Track Parcel

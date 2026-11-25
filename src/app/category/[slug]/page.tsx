@@ -21,7 +21,7 @@ export default async function CategoryPage({
   if (!cat || !cat.isActive) notFound();
 
   return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-16 text-center text-gray-500">Loading…</div>}>
+    <Suspense fallback={<div className="max-w-[1920px] mx-auto px-4 py-16 text-center text-gray-500">Loading…</div>}>
       <ShopListing
         params={parseShopParams(await searchParams)}
         basePath={`/category/${slug}`}

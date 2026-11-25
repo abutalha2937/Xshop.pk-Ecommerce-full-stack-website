@@ -109,7 +109,7 @@ export default function SiteHeader({
     <>
       {/* Announcement bar */}
       <div className="bg-brand-graphite text-white text-[11px] sm:text-xs py-2 px-3 sm:px-4 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
+        <div className="max-w-[1920px] mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 mx-auto md:mx-0 truncate">
             <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-brand-red text-white font-extrabold text-[10px] uppercase tracking-wider shrink-0">
               COD
@@ -126,7 +126,7 @@ export default function SiteHeader({
         </div>
       </div>
 
-      {/* Sticky header — hides on scroll down, liquid glass when scrolled */}
+      {/* Sticky header â€” hides on scroll down, liquid glass when scrolled */}
       <header
         className={cn(
           "sticky top-0 z-40 border-b transition-all duration-300 ease-out will-change-transform",
@@ -136,7 +136,7 @@ export default function SiteHeader({
             : "bg-white border-brand-border"
         )}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-13 sm:h-14 lg:h-16 gap-2 sm:gap-4">
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <button
@@ -185,7 +185,7 @@ export default function SiteHeader({
               {showHits && query.trim() !== "" && (
                 <div className="absolute left-0 right-0 mt-2 bg-white border border-brand-border rounded-2xl shadow-2xl overflow-hidden z-50">
                   {hits.length === 0 ? (
-                    <p className="p-4 text-sm text-gray-500">No products found for “{query}”</p>
+                    <p className="p-4 text-sm text-gray-500">No products found for â€œ{query}â€</p>
                   ) : (
                     hits.slice(0, 6).map((h) => (
                       <Link
@@ -208,7 +208,7 @@ export default function SiteHeader({
                     onClick={() => goSearch()}
                     className="w-full py-2.5 text-xs font-extrabold text-brand-graphite hover:bg-brand-muted border-t border-brand-border"
                   >
-                    View all results →
+                    View all results â†’
                   </button>
                 </div>
               )}
@@ -247,9 +247,9 @@ export default function SiteHeader({
           </div>
         </div>
 
-        {/* Desktop nav — modern centered underline style */}
+        {/* Desktop nav â€” modern centered underline style */}
         <nav className={cn("hidden lg:block border-t transition-colors duration-300", scrolled ? "border-white/30 bg-white/30" : "border-brand-border bg-white/60")}>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-4 xl:gap-7 h-10 overflow-x-auto no-scrollbar">
               {menu.map((item) => {
                 const active = pathname === item.url || (item.url.startsWith("/shop") && pathname === "/shop");

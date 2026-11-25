@@ -121,7 +121,7 @@ export default async function ShopListing({
   const description = fixedCategory?.description ?? null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-brand-border">
         <div>
           <div className="text-xs text-gray-500 font-medium mb-1">

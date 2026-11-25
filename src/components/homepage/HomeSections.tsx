@@ -34,7 +34,7 @@ function SectionShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14">
+    <section className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
         <div>
           {eyebrow && <span className="text-xs font-extrabold uppercase tracking-wider text-brand-red">{eyebrow}</span>}
@@ -66,7 +66,7 @@ async function CollectionsSection() {
 
   return (
     <SectionShell eyebrow="Main Collections" title="Shop By Collection" action={
-      <Link href="/shop" className="text-xs sm:text-sm font-bold hover:text-brand-red">View All →</Link>
+      <Link href="/shop" className="text-xs sm:text-sm font-bold hover:text-brand-red">View All â†’</Link>
     }>
       <div className="flex lg:grid lg:grid-cols-6 gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2">
         {categories.map((c) => (
@@ -99,7 +99,7 @@ async function ProductGridSection({ where, title, subtitle, eyebrow, viewAll }: 
   return (
     <SectionShell eyebrow={eyebrow} title={title} subtitle={subtitle} action={viewAll ? (
       <Link href={viewAll} className="self-start sm:self-auto px-4 py-2 rounded-xl bg-brand-graphite hover:bg-brand-red text-white text-xs font-extrabold transition">
-        View All Products →
+        View All Products â†’
       </Link>
     ) : undefined}>
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -113,13 +113,13 @@ async function ProductGridSection({ where, title, subtitle, eyebrow, viewAll }: 
 
 function TrustSection() {
   const items = [
-    { icon: Users, title: "50,000+ Satisfied Customers", sub: "4.8★ verified rating across Pakistan" },
+    { icon: Users, title: "50,000+ Satisfied Customers", sub: "4.8â˜… verified rating across Pakistan" },
     { icon: Truck, title: "Free Shipping Nationwide", sub: "On all orders above Rs. 3,000" },
     { icon: ShieldCheck, title: "Certified Original Tech", sub: "7-day instant replacement warranty" },
     { icon: Banknote, title: "Cash On Delivery", sub: "Order Now, Pay at Your Door" },
   ];
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14">
+    <section className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14">
       <div className="bg-brand-graphite text-white rounded-3xl p-5 sm:p-8 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         {items.map((it) => (
           <div key={it.title} className="flex items-start gap-3.5">
@@ -154,9 +154,9 @@ async function ReelsSection({ config }: { config: unknown }) {
                 <Play className="w-3 h-3 fill-current" /> {r.views}
               </div>
               <div className="absolute bottom-0 p-3.5 text-white">
-                <p className="text-[10px] font-bold text-gray-300">{r.creator} • {r.city}</p>
+                <p className="text-[10px] font-bold text-gray-300">{r.creator} â€¢ {r.city}</p>
                 <p className="text-xs font-extrabold leading-snug mt-0.5 line-clamp-2">{r.title}</p>
-                <p className="text-[10px] text-gray-300 mt-1 line-clamp-2 italic">“{r.quote}”</p>
+                <p className="text-[10px] text-gray-300 mt-1 line-clamp-2 italic">â€œ{r.quote}â€</p>
               </div>
             </div>
           </Link>
@@ -188,7 +188,7 @@ async function FaqSection() {
 
 async function NewsletterSection({ title, subtitle }: { title?: string | null; subtitle?: string | null }) {
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-4">
+    <section className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-4">
       <div className="bg-brand-red rounded-3xl p-6 sm:p-10 text-white text-center relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10" />
         <div className="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-white/10" />

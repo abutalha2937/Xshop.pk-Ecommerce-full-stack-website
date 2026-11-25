@@ -25,16 +25,16 @@ export default async function CheckoutPage() {
   }));
   const subtotal = lines.reduce((s, l) => s + l.qty * l.price, 0);
 
-  // Estimated shipping/shown total — authoritative values computed at order placement
+  // Estimated shipping/shown total â€” authoritative values computed at order placement
   const estCity = cities[0];
   const estShipping = subtotal >= threshold ? 0 : estCity?.fee ?? defaultFee;
   const total = subtotal + estShipping;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       <BeginCheckoutTrack items={lines.map((l) => ({ id: l.id, name: l.title, price: l.price, qty: l.qty, variant: l.variantName }))} value={total} />
       <h1 className="font-display font-extrabold text-2xl sm:text-3xl mb-2">Pakistani 1-Page Checkout</h1>
-      <p className="text-xs sm:text-sm text-gray-500 mb-6">Cash on Delivery • No account needed • Prices verified at order placement</p>
+      <p className="text-xs sm:text-sm text-gray-500 mb-6">Cash on Delivery â€¢ No account needed â€¢ Prices verified at order placement</p>
       <CheckoutForm
         lines={lines}
         subtotal={subtotal}

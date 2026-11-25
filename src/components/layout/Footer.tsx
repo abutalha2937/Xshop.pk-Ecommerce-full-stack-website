@@ -18,7 +18,7 @@ export default async function Footer() {
 
   return (
     <footer className="bg-brand-graphite text-white border-t border-white/10 mt-14">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="flex items-center gap-2.5">
@@ -59,7 +59,7 @@ export default async function Footer() {
               {supportLinks.map((l) => (
                 <li key={l.id}><Link href={l.url} className="hover:text-white transition">{l.label}</Link></li>
               ))}
-              <li><Link href="/admin" className="text-brand-red hover:text-white font-bold transition">Merchant Admin →</Link></li>
+              <li><Link href="/admin" className="text-brand-red hover:text-white font-bold transition">Merchant Admin â†’</Link></li>
             </ul>
           </div>
 
@@ -67,7 +67,7 @@ export default async function Footer() {
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-gray-300">Contact &amp; Dispatch</h4>
             <ul className="space-y-2 text-xs text-gray-300 leading-relaxed">
               <li><strong>WhatsApp Desk:</strong> {settings.supportPhone ?? "+92 300-8492000"}</li>
-              <li><strong>Support Hours:</strong> Mon–Sat, 11:00 AM – 8:00 PM PKT</li>
+              <li><strong>Support Hours:</strong> Monâ€“Sat, 11:00 AM â€“ 8:00 PM PKT</li>
               <li><strong>Bahawalpur Hub:</strong> {settings.address ?? "Commercial Area, Model Town A, Bahawalpur"}</li>
             </ul>
             <NewsletterForm />
@@ -75,8 +75,8 @@ export default async function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
-          <p>© {new Date().getFullYear()} {settings.storeName ?? "XSHOP.PK"} — Nationwide Pakistani Tech &amp; Lifestyle D2C Store. All Rights Reserved.</p>
-          <p>PostEx • Trax • Leopards • TCS Express Delivery</p>
+          <p>Â© {new Date().getFullYear()} {settings.storeName ?? "XSHOP.PK"} â€” Nationwide Pakistani Tech &amp; Lifestyle D2C Store. All Rights Reserved.</p>
+          <p>PostEx â€¢ Trax â€¢ Leopards â€¢ TCS Express Delivery</p>
         </div>
       </div>
     </footer>

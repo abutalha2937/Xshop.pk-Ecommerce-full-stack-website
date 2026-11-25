@@ -5,7 +5,7 @@ export const metadata = { title: "Shop All Products" };
 
 export default function ShopPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-16 text-center text-gray-500">Loading products…</div>}>
+    <Suspense fallback={<div className="max-w-[1920px] mx-auto px-4 py-16 text-center text-gray-500">Loading productsâ€¦</div>}>
       <ShopResults searchParams={searchParams} />
     </Suspense>
   );

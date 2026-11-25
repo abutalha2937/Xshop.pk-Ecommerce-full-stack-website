@@ -22,7 +22,7 @@ export default async function WishlistPage() {
   const products = items.map((i) => i.product).filter((p) => p.status === "published");
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <h1 className="font-display font-extrabold text-3xl mb-2 flex items-center gap-2"><Heart className="w-7 h-7 text-brand-red" /> My Wishlist</h1>
       <p className="text-sm text-gray-500 mb-8">{products.length} saved item{products.length === 1 ? "" : "s"}</p>
       {products.length === 0 ? (

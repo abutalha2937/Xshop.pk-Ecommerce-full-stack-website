@@ -45,7 +45,7 @@ export default function CartView({ items, subtotal, threshold }: { items: CartLi
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <h1 className="font-display font-extrabold text-3xl mb-2">Shopping Cart</h1>
       <p className="text-sm text-gray-500 mb-8">{items.reduce((s, i) => s + i.qty, 0)} items</p>
 
@@ -75,7 +75,7 @@ export default function CartView({ items, subtotal, threshold }: { items: CartLi
                       disabled={pending}
                       onClick={() => act(() => updateCartItemAction(item.id, item.qty - 1))}
                       className="w-8 h-8 rounded-lg bg-brand-surface border border-brand-border font-extrabold"
-                    >−</button>
+                    >âˆ’</button>
                     <span className="text-sm font-extrabold w-8 text-center">{item.qty}</span>
                     <button
                       disabled={pending}

@@ -5,7 +5,7 @@ export const metadata = { title: "Search" };
 
 export default function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-16 text-center text-gray-500">Searching…</div>}>
+    <Suspense fallback={<div className="max-w-[1920px] mx-auto px-4 py-16 text-center text-gray-500">Searchingâ€¦</div>}>
       <SearchResults searchParams={searchParams} />
     </Suspense>
   );
