@@ -35,6 +35,7 @@ export default function ProductForm({
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState<Record<number, string>>({});
   const [generated, setGenerated] = useState<Record<number, { style: string; url: string }[]>>({});
+  const [featureText, setFeatureText] = useState<Record<number, { headline: string; subline: string }>>({});
   const [aiError, setAiError] = useState<string | null>(null);
 
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -67,7 +68,7 @@ export default function ProductForm({
         if (res.ok) setGenerated((g) => ({ ...g, [i]: [...(g[i] ?? []), { style: "cutout", url: res.url }] }));
         else setAiError(res.error);
       } else {
-        const res = await generateMockupsAction(url);
+        const res = await generateMockupsAction(url, featureText[i]?.headline ?? "", featureText[i]?.subline ?? "");
         if (res.ok) setGenerated((g) => ({ ...g, [i]: [...(g[i] ?? []), ...res.mockups] }));
         else setAiError(res.error);
       }
@@ -182,14 +183,26 @@ export default function ProductForm({
               <button type="button" onClick={() => { setImages(images.filter((_, j) => j !== i)); setGenerated((g) => { const n = { ...g }; delete n[i]; return n; }); }} className="text-brand-red text-xs font-bold px-2">✕</button>
             </div>
             {url.startsWith("/uploads/") && (
-              <div className="flex items-center gap-2 pl-9">
+              <div className="flex items-center gap-2 pl-9 flex-wrap">
                 <button type="button" disabled={!!processing[i]} onClick={() => processImage(i, "bg")} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-graphite text-white disabled:opacity-50">
                   {processing[i] === "bg" ? "Removing BG…" : "Remove BG (AI)"}
                 </button>
+                <input
+                  value={featureText[i]?.headline ?? ""}
+                  onChange={(e) => setFeatureText((f) => ({ ...f, [i]: { headline: e.target.value, subline: f[i]?.subline ?? "" } }))}
+                  placeholder="Card headline (e.g. Smart Digital Display)"
+                  className="w-44 px-2.5 py-1 bg-brand-surface border border-brand-border rounded-lg text-[11px]"
+                />
+                <input
+                  value={featureText[i]?.subline ?? ""}
+                  onChange={(e) => setFeatureText((f) => ({ ...f, [i]: { headline: f[i]?.headline ?? "", subline: e.target.value } }))}
+                  placeholder="Subline (e.g. Front display)"
+                  className="w-36 px-2.5 py-1 bg-brand-surface border border-brand-border rounded-lg text-[11px]"
+                />
                 <button type="button" disabled={!!processing[i]} onClick={() => processImage(i, "mockups")} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-red text-white disabled:opacity-50">
                   {processing[i] === "mockups" ? "Generating…" : "Generate Mockups"}
                 </button>
-                {processing[i] && <span className="text-[10px] text-gray-500">First run downloads the AI model (~80 MB), then works offline.</span>}
+                {processing[i] && <span className="text-[10px] text-gray-500">Cuts out the product, then builds 6 styled images (~10s).</span>}
               </div>
             )}
             {generated[i]?.length > 0 && (
@@ -197,7 +210,7 @@ export default function ProductForm({
                 {generated[i].map((m) => (
                   <button key={m.url} type="button" title={`Add ${m.style} to gallery`} onClick={() => setImages((prev) => [...prev.filter((u) => u.trim()), m.url])} className="group relative">
                     <img src={m.url} alt={m.style} className="w-16 h-16 rounded-lg object-cover border border-brand-border" />
-                    <span className="absolute inset-x-0 bottom-0 text-[9px] font-bold text-white bg-black/60 rounded-b-lg py-0.5 capitalize">{m.style} +</span>
+                    <span className="absolute inset-x-0 bottom-0 text-[9px] font-bold text-white bg-black/60 rounded-b-lg py-0.5 capitalize">{m.style.replace(/-/g, " ")} +</span>
                   </button>
                 ))}
               </div>

@@ -1,18 +1,20 @@
 import sharp from "sharp";
 
-export const MOCKUP_STYLES = ["studio", "gradient", "lifestyle"] as const;
+export const MOCKUP_STYLES = ["studio", "gradient", "lifestyle", "feature", "feature-mono", "feature-red"] as const;
 export type MockupStyle = (typeof MOCKUP_STYLES)[number];
 
 const CANVAS = 1200;
 
-async function loadCutout(input: Buffer, scale: number) {
+export type MockupText = { headline?: string; subline?: string };
+
+async function loadCutout(input: Buffer, scale: number, enlarge = false) {
   const buf = await sharp(input)
     .trim()
     .resize({
       width: Math.round(CANVAS * scale),
       height: Math.round(CANVAS * scale),
       fit: "inside",
-      withoutEnlargement: true,
+      withoutEnlargement: !enlarge,
     })
     .png()
     .toBuffer();
@@ -90,8 +92,42 @@ async function lifestyle(input: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-const RENDERERS: Record<MockupStyle, (input: Buffer) => Promise<Buffer>> = { studio, gradient, lifestyle };
+function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
 
-export function renderMockup(input: Buffer, style: MockupStyle): Promise<Buffer> {
-  return RENDERERS[style](input);
+async function featureCard(
+  input: Buffer,
+  text: MockupText,
+  colors: { from: string; to: string; fg: string }
+): Promise<Buffer> {
+  const product = await loadCutout(input, 0.82, true);
+  const shadow = await silhouette(product.buf);
+  const left = Math.round((CANVAS - product.width) / 2);
+  const top = Math.max(280, CANVAS - product.height - 60);
+  const headline = esc((text.headline ?? "").trim() || "Premium Quality.");
+  const subline = esc((text.subline ?? "").trim() || "Ready to ship.");
+  const bg = Buffer.from(
+    `<svg width="${CANVAS}" height="${CANVAS}"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colors.from}"/><stop offset="1" stop-color="${colors.to}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#bg)"/><text x="70" y="140" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="76" fill="${colors.fg}">${headline}</text><text x="70" y="212" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="46" fill="${colors.fg}" fill-opacity="0.8">${subline}</text></svg>`
+  );
+  return sharp(bg)
+    .composite([
+      { input: shadow, left, top: top + 26 },
+      { input: product.buf, left, top },
+    ])
+    .webp({ quality: 92 })
+    .toBuffer();
+}
+
+const RENDERERS: Record<MockupStyle, (input: Buffer, text: MockupText) => Promise<Buffer>> = {
+  studio: (i) => studio(i),
+  gradient: (i) => gradient(i),
+  lifestyle: (i) => lifestyle(i),
+  feature: (i, t) => featureCard(i, t, { from: "#ffc20e", to: "#f0a000", fg: "#141414" }),
+  "feature-mono": (i, t) => featureCard(i, t, { from: "#2d2e32", to: "#101114", fg: "#ffffff" }),
+  "feature-red": (i, t) => featureCard(i, t, { from: "#e31e24", to: "#8f0f13", fg: "#ffffff" }),
+};
+
+export function renderMockup(input: Buffer, style: MockupStyle, text: MockupText = {}): Promise<Buffer> {
+  return RENDERERS[style](input, text);
 }

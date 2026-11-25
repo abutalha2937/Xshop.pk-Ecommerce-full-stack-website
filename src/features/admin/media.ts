@@ -44,7 +44,11 @@ export async function removeBackgroundAction(imageUrl: string): Promise<ImageRes
   }
 }
 
-export async function generateMockupsAction(imageUrl: string): Promise<MockupsResult> {
+export async function generateMockupsAction(
+  imageUrl: string,
+  headline = "",
+  subline = ""
+): Promise<MockupsResult> {
   const admin = await getAdminSession();
   if (!admin) return { ok: false, error: "Unauthorized" };
   if (!(await rateLimit("admin-mockups", 10, 60_000))) {
@@ -53,18 +57,20 @@ export async function generateMockupsAction(imageUrl: string): Promise<MockupsRe
   const resolved = readUpload(imageUrl);
   if ("ok" in resolved) return resolved;
   try {
-    const input = await readFile(resolved.file);
+    // Always cut the subject out first so every style gets a transparent product.
+    const cutout = await removeImageBackground(await readFile(resolved.file));
+    const text = { headline: headline.slice(0, 80), subline: subline.slice(0, 80) };
     const mockups = await Promise.all(
       MOCKUP_STYLES.map(async (style) => {
         const outName = `${resolved.base}-${style}.webp`;
-        await writeFile(path.join(UPLOADS_DIR, outName), await renderMockup(input, style));
+        await writeFile(path.join(UPLOADS_DIR, outName), await renderMockup(cutout, style, text));
         return { style, url: `/uploads/${outName}` };
       })
     );
     await logAdminAction(admin.id, "product.image_mockups", "upload", resolved.base, { count: mockups.length });
     return { ok: true, mockups };
   } catch {
-    return { ok: false, error: "Mockup generation failed. Try removing the background first." };
+    return { ok: false, error: "Mockup generation failed. Try a clearer product photo." };
   }
 }
 
