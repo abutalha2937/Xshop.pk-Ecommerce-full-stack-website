@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { formatPKR, discountPct } from "@/lib/utils";
 import ProductGallery from "@/components/products/ProductGallery";
+import FeatureStrip from "@/components/products/FeatureStrip";
 import PurchasePanel from "@/components/products/PurchasePanel";
 import DeliveryBox from "@/components/products/DeliveryBox";
 import ReviewForm from "@/components/products/ReviewForm";
@@ -54,6 +55,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   ]);
 
   const images = product.images.map((i) => i.url);
+  const featureCards = images.filter((u) => u.includes("-feature"));
+  const galleryImages = images.filter((u) => !u.includes("-feature"));
   const pct = discountPct(product.price, product.compareAtPrice);
   const savings = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice - product.price : 0;
   const specs = (product.specs ?? {}) as Record<string, string>;
@@ -105,7 +108,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         <div className="lg:col-span-6">
-          <ProductGallery images={images} title={product.title} />
+          <ProductGallery images={galleryImages} title={product.title} />
         </div>
 
         <div className="lg:col-span-6 space-y-5">
@@ -158,6 +161,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <DeliveryBox cities={cities.map((c) => ({ name: c.name, days: c.days, courier: c.courier }))} />
         </div>
       </div>
+
+      <FeatureStrip images={featureCards} title={product.title} />
 
       {/* Tabs: Description / Specs / Reviews */}
       <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
