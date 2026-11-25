@@ -24,6 +24,21 @@
   animation: kburns 8s ease-in-out infinite alternate;
 }
 
+@keyframes fadeup {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fadeup {
+  animation: fadeup 0.5s ease both;
+}
+
 html {
   scroll-behavior: smooth;
 }
