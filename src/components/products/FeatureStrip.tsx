@@ -14,7 +14,7 @@ export default function FeatureStrip({ images, title }: { images: string[]; titl
     : "md:grid-cols-1";
 
   return (
-    <section className="relative left-1/2 mt-10 w-screen -translate-x-1/2 overflow-hidden px-2 sm:px-4 lg:px-6">
+    <section className="mt-8">
       <div className={`flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar md:grid ${cols} md:overflow-visible md:snap-none`}>
         {images.map((src, i) => (
           <div
@@ -26,7 +26,7 @@ export default function FeatureStrip({ images, title }: { images: string[]; titl
               <img
                 src={src}
                 alt={`${title} — highlight ${i + 1}`}
-                className="w-full aspect-[4/5] object-cover animate-kburns"
+                className="w-full aspect-square object-cover animate-kburns"
                 style={{ animationDuration: `${7 + i * 0.8}s` }}
                 loading="lazy"
               />
