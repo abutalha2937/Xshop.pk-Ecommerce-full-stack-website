@@ -16,12 +16,15 @@ export default function AuthForms() {
   const [regState, regAction, regPending] = useActionState(registerAction, null);
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center py-12 px-4 bg-gradient-to-br from-brand-graphite via-[#3a1d24] to-brand-red relative overflow-hidden">
+    <div className="min-h-dvh flex items-center justify-center py-12 px-4 bg-gradient-to-br from-brand-graphite via-[#3a1d24] to-brand-red relative overflow-hidden">
       {/* decorative shapes */}
       <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/5" />
       <div className="pointer-events-none absolute -bottom-32 -right-16 w-[28rem] h-[28rem] rounded-full bg-brand-red/20 blur-3xl" />
       <div className="pointer-events-none absolute top-1/3 right-1/4 w-40 h-40 rounded-full bg-white/5" />
 
+      <Link href="/" className="absolute top-5 left-5 text-xs font-extrabold text-white/70 hover:text-white transition inline-flex items-center gap-1.5">
+        ← XSHOP.PK
+      </Link>
       <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-7 sm:p-9">
         <h1 className="font-display font-extrabold text-2xl text-center">
           {tab === "login" ? "Welcome Back" : "Create Account"}
