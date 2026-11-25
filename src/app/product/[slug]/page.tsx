@@ -162,7 +162,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </div>
 
-      <FeatureStrip images={featureCards} title={product.title} />
+      <FeatureStrip images={featureCards.length ? featureCards : galleryImages.slice(0, 4)} title={product.title} />
 
       {/* Tabs: Description / Specs / Reviews */}
       <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
