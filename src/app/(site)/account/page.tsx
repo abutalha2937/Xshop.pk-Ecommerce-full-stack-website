@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCustomerSession } from "@/lib/auth";
 import { logoutAction, updateProfileAction } from "@/features/auth/actions";
-import AuthForms from "@/components/account/AuthForms";
 import { formatPKR } from "@/lib/utils";
 import { Package, Heart, MapPin, LogOut } from "lucide-react";
 
@@ -10,9 +10,7 @@ export const metadata = { title: "My Account" };
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const customer = await getCustomerSession();
-  if (!customer) {
-    return <AuthForms />;
-  }
+  if (!customer) redirect("/login");
 
   const { tab } = await searchParams;
   const activeTab = tab === "wishlist" ? "wishlist" : "orders";
