@@ -20,11 +20,11 @@ export default function FeatureStrip({ images, title }: { images: string[]; titl
 
   return (
     <div ref={ref} className="mt-8">
-      <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory md:grid md:grid-cols-4 md:overflow-visible">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {images.map((src, i) => (
           <div
             key={src}
-            className="group relative shrink-0 w-[72vw] sm:w-[46vw] md:w-auto snap-start overflow-hidden rounded-2xl border border-brand-border bg-brand-surface transition-all duration-500 hover:shadow-xl"
+            className="group relative overflow-hidden rounded-2xl border border-brand-border bg-brand-surface transition-all duration-500 hover:shadow-xl"
             style={{
               opacity: visible ? 1 : 0,
               transform: visible ? "translateY(0)" : "translateY(24px)",
