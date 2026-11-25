@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { saveProductAction } from "@/features/admin/products";
+import { removeBackgroundAction, generateMockupsAction } from "@/features/admin/media";
 
 type Variant = { id?: string; name: string; sku: string; price: string; stock: string; isActive: boolean };
 type Spec = { key: string; value: string };
@@ -30,6 +31,54 @@ export default function ProductForm({
     [{ name: "", sku: "", price: "", stock: "", isActive: true }]
   );
   const [images, setImages] = useState<string[]>(product?.images.map((i) => i.url) ?? [""]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [processing, setProcessing] = useState<Record<number, string>>({});
+  const [generated, setGenerated] = useState<Record<number, { style: string; url: string }[]>>({});
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    setAiError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (data.ok) setImages((prev) => [...prev.filter((u) => u.trim()), data.url]);
+      else setAiError(data.error ?? "Upload failed");
+    } catch {
+      setAiError("Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function processImage(i: number, kind: "bg" | "mockups") {
+    const url = images[i];
+    setProcessing((p) => ({ ...p, [i]: kind }));
+    setAiError(null);
+    try {
+      if (kind === "bg") {
+        const res = await removeBackgroundAction(url);
+        if (res.ok) setGenerated((g) => ({ ...g, [i]: [...(g[i] ?? []), { style: "cutout", url: res.url }] }));
+        else setAiError(res.error);
+      } else {
+        const res = await generateMockupsAction(url);
+        if (res.ok) setGenerated((g) => ({ ...g, [i]: [...(g[i] ?? []), ...res.mockups] }));
+        else setAiError(res.error);
+      }
+    } finally {
+      setProcessing((p) => {
+        const next = { ...p };
+        delete next[i];
+        return next;
+      });
+    }
+  }
   const [specs, setSpecs] = useState<Spec[]>(
     Object.entries((product?.specs ?? {}) as Record<string, string>).map(([key, value]) => ({ key, value }))
   );
@@ -114,15 +163,45 @@ export default function ProductForm({
       <section className="bg-white border border-brand-border rounded-3xl p-6 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display font-extrabold">Images</h2>
-          <button type="button" onClick={() => setImages([...images, ""])} className="text-xs font-bold text-brand-red">+ Add Image URL</button>
+          <div className="flex items-center gap-3">
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleUpload} />
+            <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="text-xs font-bold text-brand-red disabled:opacity-50">
+              {uploading ? "Uploading…" : "Upload Image"}
+            </button>
+            <button type="button" onClick={() => setImages([...images, ""])} className="text-xs font-bold text-brand-red">+ Add Image URL</button>
+          </div>
         </div>
-        <p className="text-[11px] text-gray-500">First image is the main image. Paste image URLs (admin file upload coming in a later phase).</p>
+        <p className="text-[11px] text-gray-500">First image is the main image. Uploaded images can be AI-processed locally: remove the background, then generate mockups.</p>
+        {aiError && <p className="text-xs font-bold text-brand-red bg-red-50 border border-red-200 rounded-xl px-3 py-2">{aiError}</p>}
         {images.map((url, i) => (
-          <div key={i} className="flex items-center gap-3">
-            <span className="text-xs font-bold text-gray-400 w-6">{i + 1}.</span>
-            {url && <img src={url} alt="" className="w-12 h-12 rounded-lg object-cover border border-brand-border bg-brand-surface" />}
-            <input value={url} onChange={(e) => setImages(images.map((u, j) => (j === i ? e.target.value : u)))} placeholder="https://..." className={input} />
-            <button type="button" onClick={() => setImages(images.filter((_, j) => j !== i))} className="text-brand-red text-xs font-bold px-2">✕</button>
+          <div key={i} className="space-y-2">
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold text-gray-400 w-6">{i + 1}.</span>
+              {url && <img src={url} alt="" className="w-12 h-12 rounded-lg object-cover border border-brand-border bg-brand-surface" />}
+              <input value={url} onChange={(e) => setImages(images.map((u, j) => (j === i ? e.target.value : u)))} placeholder="https://... or /uploads/..." className={input} />
+              <button type="button" onClick={() => { setImages(images.filter((_, j) => j !== i)); setGenerated((g) => { const n = { ...g }; delete n[i]; return n; }); }} className="text-brand-red text-xs font-bold px-2">✕</button>
+            </div>
+            {url.startsWith("/uploads/") && (
+              <div className="flex items-center gap-2 pl-9">
+                <button type="button" disabled={!!processing[i]} onClick={() => processImage(i, "bg")} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-graphite text-white disabled:opacity-50">
+                  {processing[i] === "bg" ? "Removing BG…" : "Remove BG (AI)"}
+                </button>
+                <button type="button" disabled={!!processing[i]} onClick={() => processImage(i, "mockups")} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-red text-white disabled:opacity-50">
+                  {processing[i] === "mockups" ? "Generating…" : "Generate Mockups"}
+                </button>
+                {processing[i] && <span className="text-[10px] text-gray-500">First run downloads the AI model (~80 MB), then works offline.</span>}
+              </div>
+            )}
+            {generated[i]?.length > 0 && (
+              <div className="flex gap-2 pl-9 flex-wrap">
+                {generated[i].map((m) => (
+                  <button key={m.url} type="button" title={`Add ${m.style} to gallery`} onClick={() => setImages((prev) => [...prev.filter((u) => u.trim()), m.url])} className="group relative">
+                    <img src={m.url} alt={m.style} className="w-16 h-16 rounded-lg object-cover border border-brand-border" />
+                    <span className="absolute inset-x-0 bottom-0 text-[9px] font-bold text-white bg-black/60 rounded-b-lg py-0.5 capitalize">{m.style} +</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ))}
       </section>
