@@ -34,7 +34,8 @@ export default function FeatureStrip({ images, title }: { images: string[]; titl
             <img
               src={src}
               alt={`${title} — highlight ${i + 1}`}
-              className="w-full aspect-square object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+              className="w-full aspect-square object-cover animate-kburns"
+              style={{ animationDuration: `${7 + i * 0.8}s` }}
               loading="lazy"
             />
           </div>

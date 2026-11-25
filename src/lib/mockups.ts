@@ -3,7 +3,7 @@ import sharp from "sharp";
 export const MOCKUP_STYLES = ["studio", "gradient", "lifestyle", "feature", "feature-mono", "feature-red"] as const;
 export type MockupStyle = (typeof MOCKUP_STYLES)[number];
 
-const CANVAS = 1200;
+const CANVAS = 1600;
 
 export type MockupText = { headline?: string; subline?: string };
 
@@ -73,7 +73,7 @@ async function gradient(input: Buffer): Promise<Buffer> {
 }
 
 async function lifestyle(input: Buffer): Promise<Buffer> {
-  const floorY = 880;
+  const floorY = Math.round(CANVAS * 0.72);
   const product = await loadCutout(input, 0.56);
   const left = Math.round((CANVAS - product.width) / 2);
   const top = floorY - product.height;
@@ -101,21 +101,33 @@ async function featureCard(
   text: MockupText,
   colors: { from: string; to: string; fg: string }
 ): Promise<Buffer> {
-  const product = await loadCutout(input, 0.82, true);
+  // Product fills the card edge-to-edge like BEME: sized to the full card
+  // width (or 74% of its height), bottom edge bleeding slightly past the frame.
+  const boxW = Math.round(CANVAS * 1.02);
+  const boxH = Math.round(CANVAS * 0.74);
+  const buf = await sharp(input)
+    .trim()
+    .resize({ width: boxW, height: boxH, fit: "inside" })
+    .png()
+    .toBuffer();
+  const meta = await sharp(buf).metadata();
+  const product = { buf, width: meta.width ?? boxW, height: meta.height ?? boxH };
   const shadow = await silhouette(product.buf);
   const left = Math.round((CANVAS - product.width) / 2);
-  const top = Math.max(280, CANVAS - product.height - 60);
+  const top = CANVAS - product.height + Math.round(product.height * 0.06);
+
+  const m = Math.round(CANVAS * 0.055);
   const headline = esc((text.headline ?? "").trim() || "Premium Quality.");
   const subline = esc((text.subline ?? "").trim() || "Ready to ship.");
   const bg = Buffer.from(
-    `<svg width="${CANVAS}" height="${CANVAS}"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colors.from}"/><stop offset="1" stop-color="${colors.to}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#bg)"/><text x="70" y="140" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="76" fill="${colors.fg}">${headline}</text><text x="70" y="212" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="46" fill="${colors.fg}" fill-opacity="0.8">${subline}</text></svg>`
+    `<svg width="${CANVAS}" height="${CANVAS}"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colors.from}"/><stop offset="1" stop-color="${colors.to}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#bg)"/><text x="${m}" y="${Math.round(CANVAS * 0.105)}" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="${Math.round(CANVAS * 0.068)}" fill="${colors.fg}">${headline}</text><text x="${m}" y="${Math.round(CANVAS * 0.158)}" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${Math.round(CANVAS * 0.038)}" fill="${colors.fg}" fill-opacity="0.8">${subline}</text></svg>`
   );
   return sharp(bg)
     .composite([
-      { input: shadow, left, top: top + 26 },
+      { input: shadow, left, top: top + Math.round(product.height * 0.035) },
       { input: product.buf, left, top },
     ])
-    .webp({ quality: 92 })
+    .webp({ quality: 94 })
     .toBuffer();
 }
 
