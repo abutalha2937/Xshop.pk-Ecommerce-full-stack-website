@@ -10,7 +10,7 @@ import { formatPkPhone, isValidPkPhone } from "@/lib/utils";
 import { rateLimit } from "@/lib/rate-limit";
 
 async function setCustomerCookie(customerId: string) {
-  const token = await createSessionToken({ sub: customerId });
+  const token = await createSessionToken({ sub: customerId }, "30d");
   (await cookies()).set(CUSTOMER_COOKIE, token, authCookieOptions(60 * 60 * 24 * 30));
 }
 

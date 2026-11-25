@@ -8,12 +8,16 @@ import { getCartWithProducts } from "@/lib/cart";
 import { checkoutSchema } from "@/lib/validation";
 import { getSetting } from "@/lib/settings";
 import { getCustomerSession, createSessionToken, CUSTOMER_COOKIE, authCookieOptions } from "@/lib/auth";
+import { rateLimit } from "@/lib/rate-limit";
 
 function orderNumber() {
   return "XSP-" + Math.floor(10000 + Math.random() * 90000);
 }
 
 export async function placeOrderAction(formData: FormData) {
+  if (!(await rateLimit("place-order", 5, 10 * 60_000))) {
+    return { ok: false, error: "Too many attempts. Try again in a few minutes." };
+  }
   const raw = {
     name: String(formData.get("name") ?? ""),
     phone: String(formData.get("phone") ?? ""),
@@ -120,7 +124,7 @@ export async function placeOrderAction(formData: FormData) {
         },
       });
       customerId = created.id;
-      const token = await createSessionToken({ sub: created.id });
+      const token = await createSessionToken({ sub: created.id }, "30d");
       (await cookies()).set(CUSTOMER_COOKIE, token, authCookieOptions(60 * 60 * 24 * 30));
     }
   }
@@ -188,6 +192,27 @@ export async function placeOrderAction(formData: FormData) {
     }
     if (couponId) {
       await tx.coupon.update({ where: { id: couponId }, data: { usedCount: { increment: 1 } } });
+    }
+    if (customerId) {
+      const existing = await tx.address.findFirst({
+        where: { customerId, address: data.address, city: data.city },
+      });
+      if (!existing) {
+        const count = await tx.address.count({ where: { customerId } });
+        await tx.address.create({
+          data: {
+            customerId,
+            label: "Home",
+            name: data.name,
+            phone: data.phone,
+            city: data.city,
+            area: data.area || null,
+            address: data.address,
+            landmark: data.landmark || null,
+            isDefault: count === 0,
+          },
+        });
+      }
     }
     await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
     return created;

@@ -23,7 +23,7 @@ export async function adminLoginAction(_prev: unknown, formData: FormData) {
     return { ok: false, error: "Invalid credentials" };
   }
   await prisma.adminUser.update({ where: { id: admin.id }, data: { lastLoginAt: new Date() } });
-  const token = await createSessionToken({ sub: admin.id, role: admin.role });
+  const token = await createSessionToken({ sub: admin.id, role: admin.role }, "12h");
   (await cookies()).set(ADMIN_COOKIE, token, authCookieOptions(60 * 60 * 12));
   redirect("/admin");
 }

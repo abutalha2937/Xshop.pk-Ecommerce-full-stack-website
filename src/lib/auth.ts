@@ -13,11 +13,11 @@ export const WISHLIST_COOKIE = "xshop_wishlist";
 
 export type SessionPayload = { sub: string; role?: string; exp?: number };
 
-export async function createSessionToken(payload: SessionPayload): Promise<string> {
+export async function createSessionToken(payload: SessionPayload, expiresIn = "7d"): Promise<string> {
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime(expiresIn)
     .sign(secret);
 }
 
@@ -36,7 +36,8 @@ export async function getAdminSession() {
   if (!token) return null;
   const payload = await verifySessionToken(token);
   if (!payload?.sub) return null;
-  return prisma.adminUser.findUnique({ where: { id: payload.sub } });
+  const admin = await prisma.adminUser.findUnique({ where: { id: payload.sub } });
+  return admin?.isActive ? admin : null;
 }
 
 export async function getCustomerSession() {
@@ -45,7 +46,8 @@ export async function getCustomerSession() {
   if (!token) return null;
   const payload = await verifySessionToken(token);
   if (!payload?.sub) return null;
-  return prisma.customer.findUnique({ where: { id: payload.sub } });
+  const customer = await prisma.customer.findUnique({ where: { id: payload.sub } });
+  return customer?.isActive ? customer : null;
 }
 
 const SESSION_COOKIE_OPTS = {

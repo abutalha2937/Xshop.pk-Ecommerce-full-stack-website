@@ -70,8 +70,9 @@ export async function updateOrderStatusAction(orderId: string, status: string, n
       for (const item of items) {
         if (item.variantId) {
           await tx.productVariant.update({ where: { id: item.variantId }, data: { stock: { increment: item.qty } } });
+        } else {
+          await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.qty } } });
         }
-        await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.qty } } });
         await tx.inventoryLog.create({ data: { productId: item.productId, variantId: item.variantId, change: item.qty, reason: `Order ${order.orderNumber} ${status}`, refType: "order", refId: orderId } });
       }
     }
@@ -383,8 +384,11 @@ export async function adjustStockAction(productId: string, variantId: string | n
   return ok;
 }
 
+const MODERATION_STATUSES = ["new", "in_review", "quoted", "approved", "rejected", "resolved", "closed"];
+
 export async function moderateCorporateAction(id: string, status: string): Promise<ActionResult> {
   const admin = await requireAdmin();
+  if (!MODERATION_STATUSES.includes(status)) return { ok: false, error: "Invalid status" };
   await prisma.corporateQuote.update({ where: { id }, data: { status } });
   await logAdminAction(admin.id, "corporate.status", "corporateQuote", id);
   revalidatePath("/admin/corporate");
@@ -393,6 +397,7 @@ export async function moderateCorporateAction(id: string, status: string): Promi
 
 export async function moderateRmaAction(id: string, status: string): Promise<ActionResult> {
   const admin = await requireAdmin();
+  if (!MODERATION_STATUSES.includes(status)) return { ok: false, error: "Invalid status" };
   await prisma.rmaRequest.update({ where: { id }, data: { status } });
   await logAdminAction(admin.id, "rma.status", "rmaRequest", id);
   revalidatePath("/admin/corporate");
