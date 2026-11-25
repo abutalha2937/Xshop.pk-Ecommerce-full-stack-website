@@ -25,7 +25,7 @@ export async function saveProductAction(_prev: unknown, formData: FormData): Pro
   const specsRaw = String(formData.get("specs") ?? "{}");
 
   let variants: { id?: string; name: string; sku?: string; price?: number | null; stock: number; isActive?: boolean }[] = [];
-  let images: string[] = [];
+  let images: (string | { url: string; hl?: boolean })[] = [];
   let specs: Record<string, string> = {};
   try { variants = JSON.parse(variantsRaw); } catch { /* keep empty */ }
   try { images = JSON.parse(imagesRaw); } catch { /* keep empty */ }
@@ -114,8 +114,11 @@ export async function saveProductAction(_prev: unknown, formData: FormData): Pro
   // sync images (ordered list)
   await prisma.productImage.deleteMany({ where: { productId } });
   for (let i = 0; i < images.length; i++) {
-    if (images[i]?.trim()) {
-      await prisma.productImage.create({ data: { productId, url: images[i].trim(), sortOrder: i } });
+    const entry = images[i];
+    const url = (typeof entry === "string" ? entry : entry?.url ?? "").trim();
+    const hl = typeof entry === "string" ? false : !!entry?.hl;
+    if (url) {
+      await prisma.productImage.create({ data: { productId, url, sortOrder: i, isHighlight: hl } });
     }
   }
 
@@ -160,7 +163,7 @@ export async function duplicateProductAction(productId: string) {
       warranty: p.warranty,
       seoTitle: p.seoTitle,
       seoDesc: p.seoDesc,
-      images: { create: p.images.map((i) => ({ url: i.url, alt: i.alt, sortOrder: i.sortOrder })) },
+      images: { create: p.images.map((i) => ({ url: i.url, alt: i.alt, sortOrder: i.sortOrder, isHighlight: i.isHighlight })) },
       variants: { create: p.variants.map((v) => ({ name: v.name, sku: v.sku, price: v.price, stock: v.stock, isActive: v.isActive })) },
     },
   });

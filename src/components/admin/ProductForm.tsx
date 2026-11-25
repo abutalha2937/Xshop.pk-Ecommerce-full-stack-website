@@ -20,7 +20,7 @@ export default function ProductForm({
     isNewArrival: boolean; isOnSale: boolean; warranty: string | null; seoTitle: string | null;
     seoDesc: string | null; specs: unknown;
     variants: { id: string; name: string; sku: string | null; price: number | null; stock: number; isActive: boolean }[];
-    images: { url: string }[];
+    images: { url: string; isHighlight?: boolean }[];
   };
   categories: { id: string; name: string }[];
   brands: { id: string; name: string }[];
@@ -30,7 +30,9 @@ export default function ProductForm({
     product?.variants.map((v) => ({ id: v.id, name: v.name, sku: v.sku ?? "", price: v.price?.toString() ?? "", stock: v.stock.toString(), isActive: v.isActive })) ??
     [{ name: "", sku: "", price: "", stock: "", isActive: true }]
   );
-  const [images, setImages] = useState<string[]>(product?.images.map((i) => i.url) ?? [""]);
+  const [images, setImages] = useState<{ url: string; hl: boolean }[]>(
+    product?.images.map((i) => ({ url: i.url, hl: !!i.isHighlight })) ?? [{ url: "", hl: false }]
+  );
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState<Record<number, string>>({});
@@ -49,7 +51,7 @@ export default function ProductForm({
       fd.append("file", file);
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
       const data = await res.json();
-      if (data.ok) setImages((prev) => [...prev.filter((u) => u.trim()), data.url]);
+      if (data.ok) setImages((prev) => [...prev.filter((u) => u.url.trim()), { url: data.url, hl: false }]);
       else setAiError(data.error ?? "Upload failed");
     } catch {
       setAiError("Upload failed");
@@ -59,7 +61,7 @@ export default function ProductForm({
   }
 
   async function processImage(i: number, kind: "bg" | "mockups") {
-    const url = images[i];
+    const url = images[i].url;
     setProcessing((p) => ({ ...p, [i]: kind }));
     setAiError(null);
     try {
@@ -91,7 +93,7 @@ export default function ProductForm({
     <form action={action} className="space-y-6">
       {product && <input type="hidden" name="id" value={product.id} />}
       <input type="hidden" name="variants" value={JSON.stringify(variants.map((v) => ({ id: v.id, name: v.name, sku: v.sku, price: v.price ? Number(v.price) : null, stock: Number(v.stock) || 0, isActive: v.isActive })))} />
-      <input type="hidden" name="images" value={JSON.stringify(images.filter((i) => i.trim()))} />
+      <input type="hidden" name="images" value={JSON.stringify(images.filter((i) => i.url.trim()))} />
       <input type="hidden" name="specs" value={JSON.stringify(Object.fromEntries(specs.filter((s) => s.key.trim()).map((s) => [s.key, s.value])))} />
 
       {/* Basic */}
@@ -169,20 +171,24 @@ export default function ProductForm({
             <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="text-xs font-bold text-brand-red disabled:opacity-50">
               {uploading ? "Uploading…" : "Upload Image"}
             </button>
-            <button type="button" onClick={() => setImages([...images, ""])} className="text-xs font-bold text-brand-red">+ Add Image URL</button>
+            <button type="button" onClick={() => setImages([...images, { url: "", hl: false }])} className="text-xs font-bold text-brand-red">+ Add Image URL</button>
           </div>
         </div>
-        <p className="text-[11px] text-gray-500">First image is the main image. Uploaded images can be AI-processed locally: remove the background, then generate mockups.</p>
+        <p className="text-[11px] text-gray-500">First image is the main image. Tick <strong>Highlight</strong> to show a card in the product&apos;s feature strip. Uploaded images can be AI-processed locally.</p>
         {aiError && <p className="text-xs font-bold text-brand-red bg-red-50 border border-red-200 rounded-xl px-3 py-2">{aiError}</p>}
-        {images.map((url, i) => (
+        {images.map((img, i) => (
           <div key={i} className="space-y-2">
             <div className="flex items-center gap-3">
               <span className="text-xs font-bold text-gray-400 w-6">{i + 1}.</span>
-              {url && <img src={url} alt="" className="w-12 h-12 rounded-lg object-cover border border-brand-border bg-brand-surface" />}
-              <input value={url} onChange={(e) => setImages(images.map((u, j) => (j === i ? e.target.value : u)))} placeholder="https://... or /uploads/..." className={input} />
+              {img.url && <img src={img.url} alt="" className="w-12 h-12 rounded-lg object-cover border border-brand-border bg-brand-surface" />}
+              <input value={img.url} onChange={(e) => setImages(images.map((u, j) => (j === i ? { ...u, url: e.target.value } : u)))} placeholder="https://... or /uploads/..." className={input} />
+              <label className="flex items-center gap-1.5 text-[10px] font-bold text-gray-600 whitespace-nowrap" title="Show in the product feature strip">
+                <input type="checkbox" checked={img.hl} onChange={(e) => setImages(images.map((u, j) => (j === i ? { ...u, hl: e.target.checked } : u)))} className="accent-brand-red" />
+                Highlight
+              </label>
               <button type="button" onClick={() => { setImages(images.filter((_, j) => j !== i)); setGenerated((g) => { const n = { ...g }; delete n[i]; return n; }); }} className="text-brand-red text-xs font-bold px-2">✕</button>
             </div>
-            {url.startsWith("/uploads/") && (
+            {img.url.startsWith("/uploads/") && (
               <div className="flex items-center gap-2 pl-9 flex-wrap">
                 <button type="button" disabled={!!processing[i]} onClick={() => processImage(i, "bg")} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-graphite text-white disabled:opacity-50">
                   {processing[i] === "bg" ? "Removing BG…" : "Remove BG (AI)"}
@@ -208,7 +214,7 @@ export default function ProductForm({
             {generated[i]?.length > 0 && (
               <div className="flex gap-2 pl-9 flex-wrap">
                 {generated[i].map((m) => (
-                  <button key={m.url} type="button" title={`Add ${m.style} to gallery`} onClick={() => setImages((prev) => [...prev.filter((u) => u.trim()), m.url])} className="group relative">
+                  <button key={m.url} type="button" title={`Add ${m.style} to gallery`} onClick={() => setImages((prev) => [...prev.filter((u) => u.url.trim()), { url: m.url, hl: m.style.includes("feature") }])} className="group relative">
                     <img src={m.url} alt={m.style} className="w-16 h-16 rounded-lg object-cover border border-brand-border" />
                     <span className="absolute inset-x-0 bottom-0 text-[9px] font-bold text-white bg-black/60 rounded-b-lg py-0.5 capitalize">{m.style.replace(/-/g, " ")} +</span>
                   </button>

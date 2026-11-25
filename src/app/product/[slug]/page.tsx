@@ -55,8 +55,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   ]);
 
   const images = product.images.map((i) => i.url);
-  const featureCards = images.filter((u) => u.includes("-feature"));
-  const galleryImages = images.filter((u) => !u.includes("-feature"));
+  const featureCards = product.images.filter((i) => i.isHighlight).map((i) => i.url);
+  const galleryImages = product.images.filter((i) => !i.isHighlight).map((i) => i.url);
   const pct = discountPct(product.price, product.compareAtPrice);
   const savings = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice - product.price : 0;
   const specs = (product.specs ?? {}) as Record<string, string>;
