@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { saveProductAction } from "@/features/admin/products";
-import { removeBackgroundAction, generateMockupsAction } from "@/features/admin/media";
+import { removeBackgroundAction, generateMockupsAction, ingestImageUrlAction } from "@/features/admin/media";
 
 type Variant = { id?: string; name: string; sku: string; price: string; stock: string; isActive: boolean };
 type Spec = { key: string; value: string };
@@ -39,6 +39,28 @@ export default function ProductForm({
   const [generated, setGenerated] = useState<Record<number, { style: string; url: string }[]>>({});
   const [featureText, setFeatureText] = useState<Record<number, { headline: string; subline: string }>>({});
   const [aiError, setAiError] = useState<string | null>(null);
+  const [ingesting, setIngesting] = useState<Record<number, boolean>>({});
+  const [urlErrors, setUrlErrors] = useState<Record<number, string>>({});
+
+  // Remote URLs get downloaded to /uploads server-side so they always render
+  // on the storefront regardless of hotlink rules or dead hosts.
+  async function ingestRemoteUrl(i: number) {
+    const value = (imagesRef.current[i]?.url ?? "").trim();
+    if (!/^https?:\/\//i.test(value)) return;
+    setIngesting((s) => ({ ...s, [i]: true }));
+    try {
+      const res = await ingestImageUrlAction(value);
+      if (res.ok) {
+        setImages((prev) => prev.map((u, j) => (j === i ? { ...u, url: res.url } : u)));
+      } else {
+        setUrlErrors((e) => ({ ...e, [i]: res.error }));
+      }
+    } finally {
+      setIngesting((s) => { const n = { ...s }; delete n[i]; return n; });
+    }
+  }
+  const imagesRef = useRef(images);
+  imagesRef.current = images;
 
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -180,8 +202,27 @@ export default function ProductForm({
           <div key={i} className="space-y-2">
             <div className="flex items-center gap-3">
               <span className="text-xs font-bold text-gray-400 w-6">{i + 1}.</span>
-              {img.url && <img src={img.url} alt="" className="w-12 h-12 rounded-lg object-cover border border-brand-border bg-brand-surface" />}
-              <input value={img.url} onChange={(e) => setImages(images.map((u, j) => (j === i ? { ...u, url: e.target.value } : u)))} placeholder="https://... or /uploads/..." className={input} />
+              {img.url && (
+                <img
+                  src={img.url}
+                  alt=""
+                  onLoad={() => setUrlErrors((e) => { const n = { ...e }; if (n[i] === "Preview failed to load") delete n[i]; return n; })}
+                  onError={() => setUrlErrors((e) => ({ ...e, [i]: "Preview failed to load" }))}
+                  className={`w-12 h-12 rounded-lg object-cover border bg-brand-surface ${urlErrors[i] ? "border-brand-red" : "border-brand-border"}`}
+                />
+              )}
+              <div className="flex-1">
+                <input
+                  value={img.url}
+                  onChange={(e) => setImages(images.map((u, j) => (j === i ? { ...u, url: e.target.value } : u)))}
+                  onPaste={() => setTimeout(() => ingestRemoteUrl(i), 0)}
+                  onBlur={() => ingestRemoteUrl(i)}
+                  placeholder="https://... or /uploads/..."
+                  className={input}
+                />
+                {ingesting[i] && <p className="text-[10px] font-bold text-gray-500 mt-1">Importing image…</p>}
+                {urlErrors[i] && <p className="text-[10px] font-bold text-brand-red mt-1">{urlErrors[i]} — use a direct image link or upload a file.</p>}
+              </div>
               <label className="flex items-center gap-1.5 text-[10px] font-bold text-gray-600 whitespace-nowrap" title="Show in the product feature strip">
                 <input type="checkbox" checked={img.hl} onChange={(e) => setImages(images.map((u, j) => (j === i ? { ...u, hl: e.target.checked } : u)))} className="accent-brand-red" />
                 Highlight
@@ -269,8 +310,8 @@ export default function ProductForm({
       {state?.ok && <p className="text-sm font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">Saved!</p>}
 
       <div className="flex gap-3">
-        <button disabled={pending} className="px-8 py-3.5 bg-brand-red hover:bg-brand-red-hover text-white font-extrabold text-sm rounded-xl transition disabled:opacity-60">
-          {pending ? "Saving…" : product ? "Save Changes" : "Create Product"}
+        <button disabled={pending || Object.keys(ingesting).length > 0} className="px-8 py-3.5 bg-brand-red hover:bg-brand-red-hover text-white font-extrabold text-sm rounded-xl transition disabled:opacity-60">
+          {pending ? "Saving…" : Object.keys(ingesting).length > 0 ? "Importing image…" : product ? "Save Changes" : "Create Product"}
         </button>
         <Link href="/admin/products" className="px-6 py-3.5 bg-white border border-brand-border font-bold text-sm rounded-xl">Cancel</Link>
       </div>
