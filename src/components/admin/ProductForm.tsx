@@ -114,7 +114,7 @@ export default function ProductForm({
   return (
     <form action={action} className="space-y-6">
       {product && <input type="hidden" name="id" value={product.id} />}
-      <input type="hidden" name="variants" value={JSON.stringify(variants.map((v) => ({ id: v.id, name: v.name, sku: v.sku, price: v.price ? Number(v.price) : null, stock: Number(v.stock) || 0, isActive: v.isActive })))} />
+      <input type="hidden" name="variants" value={JSON.stringify(variants.filter((v) => v.name.trim()).map((v) => ({ id: v.id, name: v.name, sku: v.sku, price: v.price ? Number(v.price) : null, stock: Number(v.stock) || 0, isActive: v.isActive })))} />
       <input type="hidden" name="images" value={JSON.stringify(images.filter((i) => i.url.trim()))} />
       <input type="hidden" name="specs" value={JSON.stringify(Object.fromEntries(specs.filter((s) => s.key.trim()).map((s) => [s.key, s.value])))} />
 
