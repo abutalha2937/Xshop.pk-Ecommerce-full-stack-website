@@ -39,7 +39,7 @@ export default function ProductCard({
               src={img}
               alt={product.images[0]?.alt ?? product.title}
               loading="lazy"
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
             {badge && (
               <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg text-[10px] font-extrabold text-white ${pct > 0 ? "bg-brand-red" : "bg-brand-graphite"}`}>

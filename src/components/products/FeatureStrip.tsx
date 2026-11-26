@@ -16,7 +16,7 @@ export default function FeatureStrip({ images, title }: { images: string[]; titl
             className="group relative w-full shrink-0 snap-center overflow-hidden rounded-2xl border border-brand-border bg-brand-surface animate-fadeup transition-shadow duration-300 hover:shadow-xl md:w-auto"
             style={{ animationDelay: `${i * 90}ms` }}
           >
-            <div className="transition-transform duration-300 ease-out group-hover:scale-110">
+            <div className="transition-transform duration-300 ease-out group-hover:scale-125">
               <img
                 src={src}
                 alt={`${title} — highlight ${i + 1}`}
