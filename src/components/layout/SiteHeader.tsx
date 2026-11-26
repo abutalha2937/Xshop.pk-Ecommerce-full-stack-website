@@ -171,7 +171,7 @@ export default function SiteHeader({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onFocus={() => hits.length && setShowHits(true)}
-                  onKeyDown={(e) => e.key === "Escape" && setShowHits(false)}
+                  onKeyDown={(e) => { if (e.key === "Enter") goSearch(); if (e.key === "Escape") setShowHits(false); }}
                   placeholder="Search MagSafe stands, ANC earbuds, powerbanks, 65W GaN... (Esc)"
                   className="w-full pl-10 pr-20 py-2 bg-brand-surface border border-brand-border rounded-full text-[13px] focus:outline-none focus:bg-white focus:border-brand-graphite focus:ring-2 focus:ring-brand-graphite/10 transition"
                 />

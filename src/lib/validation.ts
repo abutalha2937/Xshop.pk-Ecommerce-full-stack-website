@@ -18,7 +18,7 @@ export const checkoutSchema = z.object({
   paymentMethod: z.enum(["cod", "jazzcash", "easypaisa", "payfast", "raast"]).default("cod"),
   couponCode: z.string().max(50).optional().or(z.literal("")),
   createAccount: z.boolean().optional(),
-  password: z.string().min(8).max(100).optional(),
+  password: z.string().min(8, "Password must be at least 8 characters").max(100).optional().or(z.literal("")),
 });
 
 export const cartItemSchema = z.object({
