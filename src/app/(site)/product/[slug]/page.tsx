@@ -174,6 +174,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       <FeatureStrip images={featureCards.length ? featureCards : galleryImages.slice(0, 4)} title={product.title} />
 
+      {related.length > 0 && (
+        <section className="mt-10">
+          <h2 className="font-display font-extrabold text-xl sm:text-2xl mb-6">You May Also Like</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
+            {related.map((p) => (
+              <ProductCard key={p.id} product={p as ProductCardData} wishlisted={wishIds.includes(p.id)} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Tabs: Description / Specs / Reviews */}
       <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
@@ -252,16 +263,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </aside>
       </div>
 
-      {related.length > 0 && (
-        <section className="mt-14">
-          <h2 className="font-display font-extrabold text-xl sm:text-2xl mb-6">You May Also Like</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p as ProductCardData} wishlisted={wishIds.includes(p.id)} />
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
