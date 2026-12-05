@@ -1,6 +1,7 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { findRedirect } from "@/lib/redirects";
 import ShopListing, { parseShopParams } from "@/components/shop/ShopListing";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -18,7 +19,11 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params;
   const cat = await prisma.category.findUnique({ where: { slug } });
-  if (!cat || !cat.isActive) notFound();
+  if (!cat || !cat.isActive) {
+    const r = await findRedirect(`/category/${slug}`);
+    if (r) r.permanent ? permanentRedirect(r.to) : redirect(r.to);
+    notFound();
+  }
 
   return (
     <Suspense fallback={<div className="max-w-[1920px] mx-auto px-4 py-16 text-center text-gray-500">Loading…</div>}>

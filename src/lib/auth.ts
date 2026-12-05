@@ -2,16 +2,18 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 
-const secret = new TextEncoder().encode(
-  process.env.AUTH_SECRET || "xshop-dev-secret-change-me"
-);
+const authSecret = process.env.AUTH_SECRET;
+if (process.env.NODE_ENV === "production" && (!authSecret || authSecret === "xshop-dev-secret-change-me")) {
+  throw new Error("AUTH_SECRET must be set to a long random string in production");
+}
+const secret = new TextEncoder().encode(authSecret || "xshop-dev-secret-change-me");
 
 export const ADMIN_COOKIE = "xshop_admin";
 export const CUSTOMER_COOKIE = "xshop_customer";
 export const CART_COOKIE = "xshop_cart";
 export const WISHLIST_COOKIE = "xshop_wishlist";
 
-export type SessionPayload = { sub: string; role?: string; exp?: number };
+export type SessionPayload = { sub: string; role?: string; ver?: number; exp?: number };
 
 export async function createSessionToken(payload: SessionPayload, expiresIn = "7d"): Promise<string> {
   return new SignJWT({ ...payload })
@@ -37,7 +39,9 @@ export async function getAdminSession() {
   const payload = await verifySessionToken(token);
   if (!payload?.sub) return null;
   const admin = await prisma.adminUser.findUnique({ where: { id: payload.sub } });
-  return admin?.isActive ? admin : null;
+  if (!admin?.isActive) return null;
+  if ((payload.ver ?? 0) !== admin.sessionVersion) return null;
+  return admin;
 }
 
 export async function getCustomerSession() {
@@ -47,7 +51,10 @@ export async function getCustomerSession() {
   const payload = await verifySessionToken(token);
   if (!payload?.sub) return null;
   const customer = await prisma.customer.findUnique({ where: { id: payload.sub } });
-  return customer?.isActive ? customer : null;
+  if (!customer?.isActive) return null;
+  // Session-version check — bumping customer.sessionVersion revokes all tokens
+  if ((payload.ver ?? 0) !== customer.sessionVersion) return null;
+  return customer;
 }
 
 const SESSION_COOKIE_OPTS = {

@@ -22,9 +22,21 @@ export async function submitReviewAction(input: {
   if (!product) return { ok: false, error: "Product not found" };
 
   const customer = await getCustomerSession();
+  // Verified purchase: customer has a delivered order containing this product
+  let verified = false;
+  if (customer) {
+    const bought = await prisma.orderItem.findFirst({
+      where: { productId: parsed.data.productId, order: { customerId: customer.id, status: "delivered" } },
+      select: { id: true },
+    });
+    verified = !!bought;
+    const already = await prisma.review.findFirst({ where: { productId: parsed.data.productId, customerId: customer.id } });
+    if (already) return { ok: false, error: "You've already reviewed this product" };
+  }
   await prisma.review.create({
     data: {
       productId: parsed.data.productId,
+      customerId: customer?.id ?? null,
       name: customer?.name ?? parsed.data.name,
       rating: parsed.data.rating,
       title: parsed.data.title || null,
@@ -32,5 +44,5 @@ export async function submitReviewAction(input: {
       status: "pending",
     },
   });
-  return { ok: true };
+  return { ok: true, verified };
 }

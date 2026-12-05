@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import { placeOrderAction } from "@/features/checkout/actions";
+import { trackAddShippingInfo, trackAddPaymentInfo, type TrackItem } from "@/lib/analytics";
 import { formatPKR } from "@/lib/utils";
 
 type Line = { title: string; variantName: string | null; qty: number; price: number };
@@ -16,6 +17,7 @@ export default function CheckoutForm({
   defaultName,
   defaultPhone,
   loggedIn,
+  storeCredit,
 }: {
   lines: Line[];
   subtotal: number;
@@ -26,6 +28,7 @@ export default function CheckoutForm({
   defaultName: string;
   defaultPhone: string;
   loggedIn: boolean;
+  storeCredit?: number;
 }) {
   const [state, formAction, pending] = useActionState(
     async (_prev: { ok: boolean; error?: string } | null, fd: FormData) => {
@@ -33,6 +36,16 @@ export default function CheckoutForm({
     },
     null
   );
+
+  const trackItems: TrackItem[] = lines.map((l) => ({ id: l.title, name: l.title, price: l.price, qty: l.qty, variant: l.variantName }));
+  const shippingFired = useRef(false);
+  const paymentFired = useRef(false);
+  const fireShipping = () => {
+    if (!shippingFired.current) { shippingFired.current = true; trackAddShippingInfo(trackItems, total); }
+  };
+  const firePayment = () => {
+    if (!paymentFired.current) { paymentFired.current = true; trackAddPaymentInfo(trackItems, total); }
+  };
 
   return (
     <form action={formAction} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -66,11 +79,19 @@ export default function CheckoutForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold mb-1">City *</label>
-              <select name="city" required className="w-full px-3.5 py-2.5 bg-brand-surface border border-brand-border rounded-xl text-sm font-semibold">
+              <input
+                name="city"
+                required
+                list="city-suggestions"
+                autoComplete="address-level2"
+                placeholder="Type your city (e.g. Lahore, Karachi, Gujrat)"
+                className="w-full px-3.5 py-2.5 bg-brand-surface border border-brand-border rounded-xl text-sm font-semibold"
+              />
+              <datalist id="city-suggestions">
                 {cities.map((c) => (
-                  <option key={c.name} value={c.name}>{c.name}{c.days ? ` (${c.days})` : ""}</option>
+                  <option key={c.name} value={c.name}>{c.days ?? ""}</option>
                 ))}
-              </select>
+              </datalist>
             </div>
             <div>
               <label className="block text-xs font-bold mb-1">Area / Sector</label>
@@ -79,7 +100,7 @@ export default function CheckoutForm({
           </div>
           <div>
             <label className="block text-xs font-bold mb-1">Complete Street Address *</label>
-            <textarea name="address" required rows={2} placeholder="House #, Street #, Block..." className="w-full px-3.5 py-2.5 bg-brand-surface border border-brand-border rounded-xl text-sm" />
+            <textarea name="address" required rows={2} placeholder="House #, Street #, Block..." onBlur={(e) => { if (e.target.value.trim()) fireShipping(); }} className="w-full px-3.5 py-2.5 bg-brand-surface border border-brand-border rounded-xl text-sm" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -134,10 +155,25 @@ export default function CheckoutForm({
             <input name="couponCode" placeholder="e.g. XSHOP10" className="w-full px-3.5 py-2.5 bg-white border border-brand-border rounded-xl text-sm font-bold uppercase" />
             <p className="text-[10px] text-gray-400 mt-1">Coupon is validated when you place the order.</p>
           </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">Gift Card / Store Credit (optional)</label>
+            <input name="giftCardCode" placeholder="GC-XXXX-XXXX-XXXX-XXXX" className="w-full px-3.5 py-2.5 bg-white border border-brand-border rounded-xl text-sm font-bold uppercase font-mono" />
+            <p className="text-[10px] text-gray-400 mt-1">Balance is deducted from your COD total.</p>
+          </div>
+          {loggedIn && (storeCredit ?? 0) > 0 && (
+            <label className="flex items-start gap-3 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-3 cursor-pointer">
+              <input type="checkbox" name="useCredit" value="1" className="mt-0.5 w-4 h-4 accent-emerald-600" />
+              <span className="text-xs">
+                <span className="font-extrabold text-emerald-800">Use store credit — {formatPKR(storeCredit!)}</span>
+                <span className="block text-emerald-700 mt-0.5">Up to {formatPKR(Math.min(storeCredit!, total))} will be deducted from your COD total.</span>
+              </span>
+            </label>
+          )}
           {state && !state.ok && <p className="text-xs font-bold text-brand-red bg-red-50 border border-red-200 rounded-xl px-3 py-2">{state.error}</p>}
           <button
             type="submit"
             disabled={pending}
+            onClick={() => { fireShipping(); firePayment(); }}
             className="w-full py-4 bg-brand-red hover:bg-brand-red-hover text-white font-extrabold text-sm rounded-xl shadow-lg transition disabled:opacity-60"
           >
             {pending ? "Placing Order…" : `Place Order (${formatPKR(total)})`}

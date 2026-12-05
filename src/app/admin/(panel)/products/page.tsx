@@ -3,10 +3,12 @@ import { prisma } from "@/lib/db";
 import { formatPKR, discountPct } from "@/lib/utils";
 import ProductBulkBar from "@/components/admin/ProductBulkBar";
 import ProductRowActions from "@/components/admin/ProductRowActions";
+import { requireAdmin } from "@/features/admin/auth";
 
 export const metadata = { title: "Products" };
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
+  await requireAdmin("products.read");
   const sp = await searchParams;
   const q = sp.q?.trim();
   const status = sp.status;
@@ -41,20 +43,20 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           <h1 className="font-display font-extrabold text-2xl">Products</h1>
           <p className="text-sm text-gray-500">{total} total</p>
         </div>
-        <Link href="/admin/products/new" className="px-4 py-2.5 bg-brand-red hover:bg-brand-red-hover text-white text-xs font-extrabold rounded-xl transition">
+        <Link href="/admin/products/new" className="h-9 px-4 inline-flex items-center justify-center bg-brand-red hover:bg-brand-red-hover text-white text-xs font-extrabold rounded-xl transition shadow-sm">
           + Add Product
         </Link>
       </div>
 
       <form method="get" className="flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Search title or SKU..." className="px-3.5 py-2.5 bg-white border border-brand-border rounded-xl text-sm w-64" />
-        <select name="status" defaultValue={status ?? "all"} className="px-3.5 py-2.5 bg-white border border-brand-border rounded-xl text-sm">
+        <input name="q" defaultValue={q} placeholder="Search title or SKU..." className="h-9 px-3.5 bg-white border border-brand-border rounded-xl text-sm w-64" />
+        <select name="status" defaultValue={status ?? "all"} className="h-9 px-3.5 bg-white border border-brand-border rounded-xl text-sm">
           <option value="all">All Statuses</option>
           <option value="published">Published</option>
           <option value="draft">Draft</option>
           <option value="archived">Archived</option>
         </select>
-        <button className="px-4 py-2.5 bg-brand-graphite text-white text-xs font-extrabold rounded-xl">Filter</button>
+        <button className="h-9 px-4 bg-brand-graphite hover:bg-black text-white text-xs font-extrabold rounded-xl transition">Filter</button>
       </form>
 
       <ProductBulkBar />

@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { Users, Truck, ShieldCheck, Banknote, Play } from "lucide-react";
+import Image from "next/image";
+import { Users, Truck, ShieldCheck, Banknote } from "lucide-react";
 import { prisma } from "@/lib/db";
 import ProductCard, { type ProductCardData } from "@/components/products/ProductCard";
 import HeroCarousel, { type HeroSlideData } from "./HeroCarousel";
+import ReelVideo from "./ReelVideo";
 import { getWishlistIds } from "@/features/wishlist/actions";
 
 const productInclude = {
-  images: { orderBy: { sortOrder: "asc" as const }, take: 1 },
+  images: { orderBy: { sortOrder: "asc" as const }, take: 2 },
   brand: true,
   category: true,
 } as const;
@@ -66,7 +68,7 @@ async function CollectionsSection() {
 
   return (
     <SectionShell eyebrow="Main Collections" title="Shop By Collection" action={
-      <Link href="/shop" className="text-xs sm:text-sm font-bold hover:text-brand-red">View All â†’</Link>
+      <Link href="/shop" className="text-xs sm:text-sm font-bold hover:text-brand-red">View All →</Link>
     }>
       <div className="flex lg:grid lg:grid-cols-6 gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2">
         {categories.map((c) => (
@@ -75,9 +77,10 @@ async function CollectionsSection() {
             href={`/category/${c.slug}`}
             className="group shrink-0 w-36 sm:w-44 lg:w-auto bg-brand-surface hover:bg-brand-graphite border border-brand-border rounded-3xl p-3 text-center transition-all duration-200 flex flex-col items-center justify-between"
           >
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-white mb-2.5 border-2 border-white shadow-sm group-hover:border-brand-red transition">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={catImages[c.id] ?? ""} alt={c.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-white mb-2.5 border-2 border-white shadow-sm group-hover:border-brand-red transition">
+              {catImages[c.id] && (
+                <Image src={catImages[c.id]} alt={c.name} fill sizes="112px" className="object-cover group-hover:scale-105 transition-transform duration-300" />
+              )}
             </div>
             <div>
               <h3 className="font-bold text-xs sm:text-sm group-hover:text-white leading-snug line-clamp-2 min-h-[2.2em]">{c.name}</h3>
@@ -90,16 +93,16 @@ async function CollectionsSection() {
   );
 }
 
-async function ProductGridSection({ where, title, subtitle, eyebrow, viewAll }: {
-  where: object; title: string; subtitle?: string | null; eyebrow?: string; viewAll?: string;
+async function ProductGridSection({ where, title, subtitle, eyebrow, viewAll, take }: {
+  where: object; title: string; subtitle?: string | null; eyebrow?: string; viewAll?: string; take?: number;
 }) {
-  const products = await productGrid(where);
+  const products = await productGrid(where, take);
   const wishIds = await getWishlistIds();
   if (products.length === 0) return null;
   return (
     <SectionShell eyebrow={eyebrow} title={title} subtitle={subtitle} action={viewAll ? (
       <Link href={viewAll} className="self-start sm:self-auto px-4 py-2 rounded-xl bg-brand-graphite hover:bg-brand-red text-white text-xs font-extrabold transition">
-        View All Products â†’
+        View All Products →
       </Link>
     ) : undefined}>
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -113,7 +116,7 @@ async function ProductGridSection({ where, title, subtitle, eyebrow, viewAll }: 
 
 function TrustSection() {
   const items = [
-    { icon: Users, title: "50,000+ Satisfied Customers", sub: "4.8â˜… verified rating across Pakistan" },
+    { icon: Users, title: "50,000+ Satisfied Customers", sub: "4.8★ verified rating across Pakistan" },
     { icon: Truck, title: "Free Shipping Nationwide", sub: "On all orders above Rs. 3,000" },
     { icon: ShieldCheck, title: "Certified Original Tech", sub: "7-day instant replacement warranty" },
     { icon: Banknote, title: "Cash On Delivery", sub: "Order Now, Pay at Your Door" },
@@ -137,30 +140,45 @@ function TrustSection() {
   );
 }
 
-async function ReelsSection({ config }: { config: unknown }) {
-  const cfg = (config ?? {}) as { reels?: { id: string; creator: string; city: string; title: string; views: string; productId: number; thumb: string; quote: string }[] };
-  const reels = cfg.reels ?? [];
+export async function ReelsSection({ config }: { config: unknown }) {
+  const cfg = (config ?? {}) as { reels?: { id: string; creator: string; city: string; title: string; views: string; productId: number; thumb: string; quote: string; video?: string }[] };
+  // Per-product review reels (admin → product → Review Reels) join the
+  // configured reels so the homepage shows every reel the store owns.
+  const productReels = await prisma.productReel.findMany({
+    orderBy: [{ productId: "asc" }, { sortOrder: "asc" }],
+    include: { product: { select: { title: true } } },
+  });
+  const reels = [
+    ...(cfg.reels ?? []),
+    ...productReels.map((r) => ({
+      id: r.id,
+      creator: r.creator ?? r.product.title,
+      city: r.city ?? "",
+      title: r.title ?? r.product.title,
+      views: "",
+      productId: 0,
+      thumb: r.poster ?? "",
+      quote: "",
+      video: r.video,
+    })),
+  ];
   if (reels.length === 0) return null;
   return (
     <SectionShell eyebrow="As Seen On" title="Influencer Reviews">
       <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-        {reels.map((r) => (
-          <Link key={r.id} href="/shop" className="group shrink-0 w-44 sm:w-52">
-            <div className="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden bg-brand-graphite">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={r.thumb} alt={r.title} loading="lazy" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-300" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute top-2.5 left-2.5 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-bold flex items-center gap-1">
-                <Play className="w-3 h-3 fill-current" /> {r.views}
-              </div>
-              <div className="absolute bottom-0 p-3.5 text-white">
-                <p className="text-[10px] font-bold text-gray-300">{r.creator} â€¢ {r.city}</p>
-                <p className="text-xs font-extrabold leading-snug mt-0.5 line-clamp-2">{r.title}</p>
-                <p className="text-[10px] text-gray-300 mt-1 line-clamp-2 italic">â€œ{r.quote}â€</p>
+        {reels.map((r) =>
+          r.video ? (
+            <div key={r.id} className="shrink-0 w-44 sm:w-52">
+              <ReelVideo src={r.video} poster={r.thumb} title={r.title} />
+            </div>
+          ) : (
+            <div key={r.id} className="shrink-0 w-44 sm:w-52">
+              <div className="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-brand-graphite">
+                <Image src={r.thumb} alt={r.title} fill sizes="(max-width: 640px) 176px, 208px" className="object-cover" />
               </div>
             </div>
-          </Link>
-        ))}
+          ),
+        )}
       </div>
     </SectionShell>
   );
@@ -188,15 +206,17 @@ async function FaqSection() {
 
 async function NewsletterSection({ title, subtitle }: { title?: string | null; subtitle?: string | null }) {
   return (
-    <section className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-4">
-      <div className="bg-brand-red rounded-3xl p-6 sm:p-10 text-white text-center relative overflow-hidden">
-        <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10" />
-        <div className="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-white/10" />
-        <h2 className="font-display font-extrabold text-2xl sm:text-3xl relative">{title || "Get VIP Drop Alerts"}</h2>
-        <p className="text-sm text-white/80 mt-2 relative">{subtitle || "Be the first to know about new launches, flash sales and members-only discounts."}</p>
-        <form action="/api/newsletter" method="post" className="mt-5 flex max-w-md mx-auto gap-2 relative">
-          <input type="email" name="email" required placeholder="Your email address" className="flex-1 px-4 py-3 rounded-xl text-sm text-brand-graphite focus:outline-none" />
-          <button className="px-5 py-3 bg-brand-graphite hover:bg-black text-white text-sm font-extrabold rounded-xl transition">Join</button>
+    <section className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-4">
+      <div className="bg-brand-red rounded-2xl px-5 py-4 sm:px-7 sm:py-5 text-white relative overflow-hidden flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+        <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-white/10" />
+        <div className="absolute -left-8 -bottom-8 w-24 h-24 rounded-full bg-white/10" />
+        <div className="relative flex-1 text-center sm:text-left">
+          <h2 className="font-display font-extrabold text-lg sm:text-xl leading-tight">{title || "Get VIP Drop Alerts"}</h2>
+          <p className="text-xs text-white/80 mt-0.5">{subtitle || "Be the first to know about new launches, flash sales and members-only discounts."}</p>
+        </div>
+        <form action="/api/newsletter" method="post" className="relative flex w-full sm:w-auto sm:min-w-[340px] gap-2">
+          <input type="email" name="email" required placeholder="Your email address" className="flex-1 px-3.5 py-2.5 rounded-xl text-sm text-brand-graphite focus:outline-none" />
+          <button className="px-4 py-2.5 bg-brand-graphite hover:bg-black text-white text-xs font-extrabold rounded-xl transition shrink-0">Join</button>
         </form>
       </div>
     </section>
@@ -270,6 +290,7 @@ export default async function HomeSections() {
               title={section.title || "Best Sellers"}
               subtitle={section.subtitle}
               where={{ isBestSeller: true }}
+              take={4}
               viewAll="/shop?sort=popular"
             />
           );

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { saveCategoryAction } from "@/features/admin/crud";
+import MediaInput from "@/components/admin/MediaInput";
 
 export default function CategoryForm({ category, parents }: {
   category?: { id: string; name: string; description: string | null; image: string | null; parentId: string | null; sortOrder: number; isActive: boolean; showInNav: boolean; seoTitle: string | null; seoDesc: string | null };
@@ -25,7 +26,7 @@ export default function CategoryForm({ category, parents }: {
         <div><label className={label}>Sort Order</label><input name="sortOrder" type="number" defaultValue={category?.sortOrder ?? 0} className={input} /></div>
       </div>
       <div><label className={label}>Description</label><textarea name="description" rows={3} defaultValue={category?.description ?? ""} className={input} /></div>
-      <div><label className={label}>Image URL</label><input name="image" defaultValue={category?.image ?? ""} placeholder="https://..." className={input} /></div>
+      <div><label className={label}>Image</label><MediaInput name="image" defaultValue={category?.image} /></div>
       <div className="grid grid-cols-2 gap-3">
         <label className="flex items-center gap-2 text-xs font-bold"><input type="checkbox" name="isActive" defaultChecked={category?.isActive ?? true} className="accent-brand-red" /> Active</label>
         <label className="flex items-center gap-2 text-xs font-bold"><input type="checkbox" name="showInNav" defaultChecked={category?.showInNav ?? true} className="accent-brand-red" /> Show in nav</label>

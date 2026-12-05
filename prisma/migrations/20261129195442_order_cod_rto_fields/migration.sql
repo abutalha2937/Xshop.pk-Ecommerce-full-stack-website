@@ -1,0 +1,7 @@
+-- AlterTable
+ALTER TABLE "Order" ADD COLUMN "codCollectedAt" DATETIME;
+ALTER TABLE "Order" ADD COLUMN "codSettledAt" DATETIME;
+ALTER TABLE "Order" ADD COLUMN "codSettlementRef" TEXT;
+ALTER TABLE "Order" ADD COLUMN "rtoAt" DATETIME;
+ALTER TABLE "Order" ADD COLUMN "rtoCharges" INTEGER;
+ALTER TABLE "Order" ADD COLUMN "rtoReason" TEXT;

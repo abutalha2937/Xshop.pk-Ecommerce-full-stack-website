@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/db";
 import { formatPKR } from "@/lib/utils";
 import ReviewModerateButtons from "@/components/admin/ReviewModerateButtons";
+import { requireAdmin } from "@/features/admin/auth";
 
 export const metadata = { title: "Reviews" };
 
 export default async function AdminReviewsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireAdmin("reviews");
   const sp = await searchParams;
   const status = sp.status ?? "pending";
   const reviews = await prisma.review.findMany({

@@ -5,17 +5,43 @@ export type MockupStyle = (typeof MOCKUP_STYLES)[number];
 
 const CANVAS = 1600;
 
-export type MockupText = { headline?: string; subline?: string; focus?: "full" | "left" | "right" | "zoom" };
+export type MockupText = {
+  headline?: string;
+  subline?: string;
+  focus?: "full" | "left" | "right" | "zoom";
+  /** Percent of canvas height to shift the product: negative = up, positive = down. */
+  offsetY?: number;
+  /** Product size multiplier (1 = default). */
+  scale?: number;
+};
 
-async function loadCutout(input: Buffer, scale: number, enlarge = false) {
+// Upscale + sharpen a low-res source so cards render crisp on the 1600px
+// canvas. Lanczos resize + gentle contrast/saturation + edge sharpening —
+// perceived quality is much better even though no new detail is invented.
+export async function enhanceImage(input: Buffer): Promise<Buffer> {
+  const meta = await sharp(input).metadata();
+  const longest = Math.max(meta.width ?? 0, meta.height ?? 0);
+  let img = sharp(input);
+  if (longest < 2000) {
+    img = img.resize({ width: 2000, height: 2000, fit: "inside", kernel: "lanczos3" });
+  }
+  return img
+    .modulate({ brightness: 1.03, saturation: 1.08 })
+    .sharpen({ sigma: 1.2, m1: 1.2, m2: 3 })
+    .png()
+    .toBuffer();
+}
+
+async function loadCutout(input: Buffer, scale: number) {
   const buf = await sharp(input)
     .trim()
     .resize({
       width: Math.round(CANVAS * scale),
       height: Math.round(CANVAS * scale),
       fit: "inside",
-      withoutEnlargement: !enlarge,
+      kernel: "lanczos3",
     })
+    .sharpen({ sigma: 0.8, m1: 1, m2: 2 })
     .png()
     .toBuffer();
   const meta = await sharp(buf).metadata();
@@ -115,20 +141,24 @@ async function featureCard(
     source = await sharp(trimmed).extract({ left: l, top: 0, width: w, height: th }).toBuffer();
   }
 
-  // Product fills the card edge-to-edge like BEME: sized to the full card
-  // width (or 74% of its height), bottom edge bleeding slightly past the frame.
-  const boxW = Math.round(CANVAS * 1.02);
-  const boxH = Math.round(CANVAS * 0.74);
+  // Product centred on the card: sized to ~85% of the card width (or 66% of
+  // its height), vertically centred a touch below the midline so it clears
+  // the headline block and keeps a bottom margin.
+  const scale = Math.min(1.6, Math.max(0.4, text.scale ?? 1));
+  const boxW = Math.round(CANVAS * 0.85 * scale);
+  const boxH = Math.round(CANVAS * 0.66 * scale);
   const buf = await sharp(source)
     .trim()
-    .resize({ width: boxW, height: boxH, fit: "inside" })
+    .resize({ width: boxW, height: boxH, fit: "inside", kernel: "lanczos3" })
+    .sharpen({ sigma: 0.8, m1: 1, m2: 2 })
     .png()
     .toBuffer();
   const meta = await sharp(buf).metadata();
   const product = { buf, width: meta.width ?? boxW, height: meta.height ?? boxH };
   const shadow = await silhouette(product.buf);
+  const centreY = Math.round(CANVAS * 0.56) + Math.round(((text.offsetY ?? 0) / 100) * CANVAS);
   const left = Math.round((CANVAS - product.width) / 2);
-  const top = CANVAS - product.height + Math.round(product.height * 0.06);
+  const top = centreY - Math.round(product.height / 2);
 
   const m = Math.round(CANVAS * 0.055);
   const headline = esc((text.headline ?? "").trim() || "Premium Quality.");

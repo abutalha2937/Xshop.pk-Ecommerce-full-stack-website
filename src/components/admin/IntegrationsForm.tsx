@@ -32,9 +32,19 @@ export default function IntegrationsForm({ settings }: { settings: Record<string
             <p className="text-[11px] text-gray-400 mt-1">Meta Events Manager → Data Sources → Pixel ID</p>
           </div>
           <div>
+            <label className={label}>Meta Conversions API Token <Status configured={!!settings.metaCapiToken?.trim()} /></label>
+            <input name="metaCapiToken" type="password" defaultValue={settings.metaCapiToken ?? ""} placeholder="EAA..." className={input} autoComplete="new-password" />
+            <p className="text-[11px] text-gray-400 mt-1">Server-side events — Events Manager → Settings → Conversions API token</p>
+          </div>
+          <div>
             <label className={label}>TikTok Pixel ID <Status configured={!!settings.tiktokPixelId?.trim()} /></label>
             <input name="tiktokPixelId" defaultValue={settings.tiktokPixelId ?? ""} placeholder="e.g. C4A5B6C7D8E9F0G1H2I3" className={input} />
             <p className="text-[11px] text-gray-400 mt-1">TikTok Events Manager → Web Events → Pixel code</p>
+          </div>
+          <div>
+            <label className={label}>Product Feed URL</label>
+            <p className="px-3.5 py-2.5 bg-brand-surface border border-brand-border rounded-xl text-xs font-mono text-gray-600 break-all">/feed/products.xml</p>
+            <p className="text-[11px] text-gray-400 mt-1">Google Merchant Center + Meta/TikTok catalogue — paste this URL there</p>
           </div>
         </div>
       </section>

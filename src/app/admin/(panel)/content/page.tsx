@@ -2,18 +2,23 @@ import { prisma } from "@/lib/db";
 import PageForm from "@/components/admin/PageForm";
 import FaqManager from "@/components/admin/FaqManager";
 import MenuManager from "@/components/admin/MenuManager";
-import SectionToggle from "@/components/admin/SectionToggle";
+import ReelsManager from "@/components/admin/ReelsManager";
+import SectionControls from "@/components/admin/SectionControls";
 import BlogManager from "@/components/admin/BlogManager";
+import RedirectsManager from "@/components/admin/RedirectsManager";
+import { requireAdmin } from "@/features/admin/auth";
 
 export const metadata = { title: "Content & CMS" };
 
 export default async function AdminContentPage() {
-  const [pages, faqs, menuItems, sections, posts] = await Promise.all([
+  await requireAdmin("content");
+  const [pages, faqs, menuItems, sections, posts, redirects] = await Promise.all([
     prisma.page.findMany({ orderBy: { updatedAt: "desc" } }),
     prisma.faq.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.menuItem.findMany({ orderBy: [{ location: "asc" }, { sortOrder: "asc" }] }),
     prisma.homepageSection.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.blogPost.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.redirect.findMany({ orderBy: { createdAt: "desc" } }),
   ]);
 
   return (
@@ -23,19 +28,32 @@ export default async function AdminContentPage() {
       {/* Homepage sections */}
       <section className="bg-white border border-brand-border rounded-3xl p-6">
         <h2 className="font-display font-extrabold mb-1">Homepage Sections</h2>
-        <p className="text-xs text-gray-500 mb-4">Toggle which blocks appear on the storefront homepage.</p>
+        <p className="text-xs text-gray-500 mb-4">Toggle which blocks appear on the storefront homepage — arrows reorder them.</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {sections.map((s) => (
+          {sections.map((s, i) => (
             <div key={s.id} className="flex items-center justify-between p-3 rounded-xl bg-brand-surface border border-brand-border">
               <div>
                 <p className="text-sm font-extrabold">{s.title}</p>
-                <p className="text-[10px] text-gray-400">{s.type}</p>
+                <p className="text-[10px] text-gray-400">{s.type} • position {i + 1}</p>
               </div>
-              <SectionToggle id={s.id} active={s.isActive} />
+              <SectionControls id={s.id} active={s.isActive} first={i === 0} last={i === sections.length - 1} />
             </div>
           ))}
         </div>
       </section>
+
+      {/* Influencer reels */}
+      {(() => {
+        const reelsSection = sections.find((s) => s.type === "reels");
+        if (!reelsSection) return null;
+        const reels = ((reelsSection.config as { reels?: unknown[] } | null)?.reels ?? []) as Parameters<typeof ReelsManager>[0]["initialReels"];
+        return (
+          <section className="bg-white border border-brand-border rounded-3xl p-6 space-y-4">
+            <h2 className="font-display font-extrabold">Influencer Review Reels</h2>
+            <ReelsManager sectionId={reelsSection.id} initialReels={reels} />
+          </section>
+        );
+      })()}
 
       {/* Pages */}
       <section className="bg-white border border-brand-border rounded-3xl p-6 space-y-4">
@@ -73,6 +91,15 @@ export default async function AdminContentPage() {
       <section className="bg-white border border-brand-border rounded-3xl p-6 space-y-4">
         <h2 className="font-display font-extrabold">Navigation Menu</h2>
         <MenuManager items={menuItems} />
+      </section>
+
+      {/* SEO redirects */}
+      <section className="bg-white border border-brand-border rounded-3xl p-6 space-y-4">
+        <div>
+          <h2 className="font-display font-extrabold">SEO Redirects</h2>
+          <p className="text-xs text-gray-500">301/302 rules checked when a product, category or page URL isn't found.</p>
+        </div>
+        <RedirectsManager redirects={redirects} />
       </section>
     </div>
   );

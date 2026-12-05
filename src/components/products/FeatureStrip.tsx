@@ -1,28 +1,30 @@
 // BEME-style product highlights strip.
-// - Mobile: one full-width card at a time, swipe horizontally (scroll-snap)
+// - Mobile: 4 full-width cards stacked vertically — scroll down to see each
 // - Desktop: 4 cards in a row, near full-bleed width
-// - Images keep a continuous slow Ken Burns zoom (animates on touch devices
-//   too, where hover doesn't exist) + a quick hover zoom that returns to the
-//   starting point — the wrapper/img split keeps the two transforms separate.
+// - Static cards with a gentle hover zoom (eases back out — no looping
+//   animation, so the strip stays calm while browsing).
+import Image from "next/image";
+
 export default function FeatureStrip({ images, title }: { images: string[]; title: string }) {
   if (images.length === 0) return null;
 
   return (
     <section className="mt-8">
-      <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar md:grid md:grid-cols-4 md:overflow-visible md:snap-none">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
         {images.map((src, i) => (
           <div
             key={src}
-            className="group relative w-full shrink-0 snap-center overflow-hidden rounded-2xl border border-brand-border bg-brand-surface animate-fadeup transition-shadow duration-300 hover:shadow-xl md:w-auto"
+            className="group relative w-full overflow-hidden rounded-2xl border border-brand-border bg-brand-surface animate-fadeup transition-shadow duration-300 hover:shadow-xl"
             style={{ animationDelay: `${i * 90}ms` }}
           >
-            <div className="transition-transform duration-300 ease-out group-hover:scale-125">
-              <img
+            <div className="relative aspect-square">
+              <Image
                 src={src}
                 alt={`${title} — highlight ${i + 1}`}
-                className="w-full aspect-square object-cover animate-kburns"
-                style={{ animationDuration: `${7 + i * 0.8}s` }}
-                loading="lazy"
+                fill
+                sizes="(max-width: 768px) 90vw, 25vw"
+                quality={85}
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               />
             </div>
           </div>

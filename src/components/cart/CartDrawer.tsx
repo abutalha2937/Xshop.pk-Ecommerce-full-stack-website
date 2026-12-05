@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { X, Trash2, ShoppingBag, Truck } from "lucide-react";
 import { formatPKR } from "@/lib/utils";
 import { updateCartItemAction, removeCartItemAction } from "@/features/cart/actions";
@@ -138,8 +139,9 @@ export default function CartDrawer({
           ) : (
             items.map((item) => (
               <div key={item.id} className="flex gap-3 p-3 rounded-2xl border border-brand-border bg-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.image ?? ""} alt={item.title} className="w-20 h-20 rounded-xl object-cover bg-brand-surface border border-brand-border shrink-0" />
+                {item.image && (
+                  <Image src={item.image} alt={item.title} width={80} height={80} className="w-20 h-20 rounded-xl object-cover bg-brand-surface border border-brand-border shrink-0" />
+                )}
                 <div className="flex-1 min-w-0">
                   <Link href={`/product/${item.slug}`} onClick={onClose} className="text-sm font-bold line-clamp-2 hover:text-brand-red">
                     {item.title}

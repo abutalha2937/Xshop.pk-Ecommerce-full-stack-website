@@ -8,7 +8,7 @@ import { loginAction, registerAction } from "@/features/auth/actions";
 const field =
   "w-full pl-10 pr-3.5 py-3 bg-brand-surface border border-brand-border rounded-xl text-sm outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/15 transition";
 
-export default function AuthForms() {
+export default function AuthForms({ logo, storeName = "XSHOP.PK" }: { logo?: string; storeName?: string }) {
   const [tab, setTab] = useState<"login" | "register">("login");
   const [showPw, setShowPw] = useState(false);
   const [loginState, loginAction2, loginPending] = useActionState(loginAction, null);
@@ -22,7 +22,7 @@ export default function AuthForms() {
       <div className="pointer-events-none absolute top-1/3 right-1/4 w-40 h-40 rounded-full bg-white/5" />
 
       <Link href="/" className="absolute top-5 left-5 text-xs font-extrabold text-white/70 hover:text-white transition inline-flex items-center gap-1.5">
-        ← XSHOP.PK
+        {logo ? <img src={logo} alt={storeName} className="h-10 w-auto object-contain bg-white rounded-lg px-2 py-1" /> : <>← {storeName}</>}
       </Link>
       <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-7 sm:p-9">
         <h1 className="font-display font-extrabold text-2xl text-center">

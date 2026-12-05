@@ -1,5 +1,7 @@
 "use client";
 
+import MediaInput from "@/components/admin/MediaInput";
+
 import { useActionState, useState } from "react";
 import { saveBannerAction, deleteBannerAction } from "@/features/admin/crud";
 
@@ -29,8 +31,8 @@ function BannerRow({ banner }: { banner: Banner }) {
     <form action={action} className="p-3 rounded-xl bg-brand-surface border border-brand-border grid grid-cols-2 sm:grid-cols-4 gap-2">
       <input type="hidden" name="id" value={banner.id} />
       <div><label className={label}>Title</label><input name="title" defaultValue={banner.title ?? ""} className={input} /></div>
-      <div><label className={label}>Image URL *</label><input name="image" required defaultValue={banner.image} className={input} /></div>
-      <div className="col-span-2"><label className={label}>Mobile Image URL</label><input name="mobileImage" defaultValue={banner.mobileImage ?? ""} className={input} /></div>
+      <div><label className={label}>Image *</label><MediaInput name="image" required defaultValue={banner.image} /></div>
+      <div className="col-span-2"><label className={label}>Mobile Image</label><MediaInput name="mobileImage" defaultValue={banner.mobileImage} /></div>
       <div><label className={label}>Link</label><input name="link" defaultValue={banner.link ?? ""} className={input} /></div>
       <div><label className={label}>Placement</label>
         <select name="placement" defaultValue={banner.placement} className={input}>{PLACEMENTS.map((p) => <option key={p} value={p}>{p}</option>)}</select>
@@ -57,8 +59,8 @@ export default function BannerManager({ banners }: { banners: Banner[] }) {
       {showNew ? (
         <form action={action} className="p-3 rounded-xl bg-brand-surface border border-dashed border-brand-border grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div><label className={label}>Title</label><input name="title" className={input} /></div>
-          <div><label className={label}>Image URL *</label><input name="image" required className={input} /></div>
-          <div className="col-span-2"><label className={label}>Mobile Image URL</label><input name="mobileImage" className={input} /></div>
+          <div><label className={label}>Image *</label><MediaInput name="image" required /></div>
+          <div className="col-span-2"><label className={label}>Mobile Image</label><MediaInput name="mobileImage" /></div>
           <div><label className={label}>Link</label><input name="link" className={input} /></div>
           <div><label className={label}>Placement</label>
             <select name="placement" className={input}>{PLACEMENTS.map((p) => <option key={p} value={p}>{p}</option>)}</select>

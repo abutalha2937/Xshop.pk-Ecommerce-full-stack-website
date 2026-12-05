@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/db";
 import { formatPKR } from "@/lib/utils";
 import StockAdjustButton from "@/components/admin/StockAdjustButton";
+import { requireAdmin } from "@/features/admin/auth";
 
 export const metadata = { title: "Inventory" };
 
 export default async function AdminInventoryPage({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string }> }) {
+  await requireAdmin("inventory");
   const sp = await searchParams;
   const q = sp.q?.trim();
   const filter = sp.filter ?? "low";

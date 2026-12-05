@@ -17,13 +17,18 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
+  const storeName = s.storeName?.trim() || "XSHOP.PK";
   return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://xshop.pk"),
     title: {
-      default: "XSHOP.PK | Pakistan's Premier Mobile Stands, Audio & Smart Tech Store",
-      template: "%s | XSHOP.PK",
+      default: `${storeName} | Pakistan's Premier Mobile Stands, Audio & Smart Tech Store`,
+      template: `%s | ${storeName}`,
     },
     description:
+      s.storeDescription?.trim() ||
       "XSHOP.PK — Pakistan's D2C store for MagSafe stands, ANC earbuds, powerbanks, GaN chargers and more. Cash on Delivery nationwide.",
+    // Single icon link — custom upload wins, /favicon.ico (public/) is the default.
+    icons: [{ rel: "icon", url: s.storeFavicon?.trim() || "/favicon.ico" }],
     verification: {
       google: s.googleSiteVerification?.trim() || undefined,
       other: s.bingSiteVerification?.trim()

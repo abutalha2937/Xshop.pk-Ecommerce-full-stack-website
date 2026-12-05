@@ -1,5 +1,7 @@
 "use client";
 
+import MediaInput from "@/components/admin/MediaInput";
+
 import { useActionState, useState } from "react";
 import { saveHeroSlideAction, deleteHeroSlideAction } from "@/features/admin/crud";
 
@@ -27,7 +29,7 @@ function SlideRow({ slide }: { slide: Slide }) {
       <div><label className={label}>Eyebrow</label><input name="eyebrow" defaultValue={slide.eyebrow ?? ""} className={input} /></div>
       <div><label className={label}>Title *</label><input name="title" required defaultValue={slide.title} className={input} /></div>
       <div className="col-span-2"><label className={label}>Subtitle</label><input name="subtitle" defaultValue={slide.subtitle ?? ""} className={input} /></div>
-      <div className="col-span-2"><label className={label}>Image URL</label><input name="image" defaultValue={slide.image ?? ""} className={input} /></div>
+      <div className="col-span-2"><label className={label}>Image</label><MediaInput name="image" defaultValue={slide.image} /></div>
       <div><label className={label}>Price Tag</label><input name="priceTag" defaultValue={slide.priceTag ?? ""} className={input} /></div>
       <div><label className={label}>Item Label</label><input name="itemLabel" defaultValue={slide.itemLabel ?? ""} className={input} /></div>
       <div><label className={label}>CTA Text</label><input name="ctaText" defaultValue={slide.ctaText ?? ""} className={input} /></div>
@@ -56,7 +58,7 @@ export default function HeroSlideManager({ slides }: { slides: Slide[] }) {
           <div><label className={label}>Eyebrow</label><input name="eyebrow" className={input} /></div>
           <div><label className={label}>Title *</label><input name="title" required className={input} /></div>
           <div className="col-span-2"><label className={label}>Subtitle</label><input name="subtitle" className={input} /></div>
-          <div className="col-span-2"><label className={label}>Image URL</label><input name="image" className={input} /></div>
+          <div className="col-span-2"><label className={label}>Image</label><MediaInput name="image" /></div>
           <div><label className={label}>Price Tag</label><input name="priceTag" className={input} /></div>
           <div><label className={label}>Item Label</label><input name="itemLabel" className={input} /></div>
           <div><label className={label}>CTA Text</label><input name="ctaText" className={input} /></div>

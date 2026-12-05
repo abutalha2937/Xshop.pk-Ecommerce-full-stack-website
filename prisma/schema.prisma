@@ -43,6 +43,7 @@ model Product {
   title          String
   slug           String          @unique
   sku            String?         @unique
+  barcode        String?
   brandId        String?
   brand          Brand?          @relation(fields: [brandId], references: [id])
   categoryId     String?
@@ -71,11 +72,14 @@ model Product {
   seoTitle       String?
   seoDesc        String?
   images         ProductImage[]
+  reels          ProductReel[]
   variants       ProductVariant[]
   cartItems      CartItem[]
   orderItems     OrderItem[]
   reviews        Review[]
+  recentlyViewed RecentlyViewed[]
   wishlistItems  WishlistItem[]
+  purchaseOrderItems PurchaseOrderItem[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 }
@@ -90,12 +94,25 @@ model ProductImage {
   isHighlight Boolean @default(false)
 }
 
+model ProductReel {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  video     String
+  poster    String?
+  title     String?
+  creator   String?
+  city      String?
+  sortOrder Int     @default(0)
+}
+
 model ProductVariant {
   id        String  @id @default(cuid())
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   name      String  // e.g. "Space Gray" or "Color: Black / Size: L"
   sku       String?
+  barcode   String?
   price     Int?    // override
   stock     Int     @default(0)
   image     String?
@@ -113,13 +130,129 @@ model Customer {
   phone         String     @unique
   passwordHash  String?
   isActive      Boolean    @default(true)
+  notes         String?    // admin-internal notes
+  tags          String?    // comma-separated e.g. "vip,repeat-failer"
+  blocked       Boolean    @default(false) // fraud/risk blocklist — checkout rejected
+  blockedReason String?
+  // ── account system ──
+  sessionVersion    Int       @default(1)  // bump → all sessions revoked
+  storeCredit       Int       @default(0)  // wallet balance, PKR
+  loyaltyPoints     Int       @default(0)
+  dob               DateTime?
+  emailVerifiedAt   DateTime?
+  phoneVerifiedAt   DateTime?
+  marketingEmail    Boolean   @default(false)
+  marketingSms      Boolean   @default(false)
+  marketingWhatsapp Boolean   @default(false)
   orders        Order[]
+  giftCards     GiftCard[]
+  draftOrders   DraftOrder[]
   addresses     Address[]
   wishlist      WishlistItem[]
   carts         Cart[]
+  walletTxns      WalletTransaction[]
+  loyaltyTxns     LoyaltyTransaction[]
+  notifications   CustomerNotification[]
+  tickets         SupportTicket[]
+  deletionRequest AccountDeletionRequest?
+  recentlyViewed  RecentlyViewed[]
+  rmaRequests     RmaRequest[]
   lastLoginAt   DateTime?
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
+}
+
+model WalletTransaction {
+  id           String   @id @default(cuid())
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  amount       Int      // signed PKR (+credit / -debit)
+  type         String   // issued | used | refund_credit | adjust | reversed | expired
+  reason       String?
+  refType      String?  // order | rma | admin
+  refId        String?
+  adminId      String?
+  balanceAfter Int
+  createdAt    DateTime @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+model LoyaltyTransaction {
+  id           String   @id @default(cuid())
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  points       Int      // signed (+earned / -redeemed)
+  type         String   // earned | redeemed | adjust | expired | reversed
+  reason       String?
+  refType      String?
+  refId        String?
+  adminId      String?
+  balanceAfter Int
+  createdAt    DateTime @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+model CustomerNotification {
+  id         String    @id @default(cuid())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type       String    // order | payment | shipment | return | refund | reward | account
+  title      String
+  body       String?
+  link       String?
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+model SupportTicket {
+  id           String   @id @default(cuid())
+  ticketNumber String   @unique // TKT-XXXXX
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  subject      String
+  category     String   @default("general") // order | payment | product | delivery | return | general
+  orderId      String?
+  status       String   @default("open") // open | in_progress | waiting_customer | resolved | closed
+  messages     SupportMessage[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SupportMessage {
+  id         String        @id @default(cuid())
+  ticketId   String
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorType String        // customer | admin
+  body       String
+  createdAt  DateTime      @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+model AccountDeletionRequest {
+  id          String    @id @default(cuid())
+  customerId  String    @unique
+  customer    Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  reason      String?
+  status      String    @default("pending") // pending | approved | rejected | completed
+  adminId     String?
+  requestedAt DateTime  @default(now())
+  processedAt DateTime?
+}
+
+model RecentlyViewed {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  viewedAt   DateTime @default(now()) @updatedAt
+
+  @@unique([customerId, productId])
 }
 
 model Address {
@@ -129,6 +262,7 @@ model Address {
   label      String?
   name       String
   phone      String
+  province   String?
   city       String
   area       String?
   address    String
@@ -145,6 +279,11 @@ model Cart {
   customer     Customer?  @relation(fields: [customerId], references: [id])
   couponId     String?
   items        CartItem[]
+  // abandoned-cart recovery
+  recoveryToken   String?   @unique
+  recoveryStatus  String    @default("none") // none | link_created | sent | recovered
+  recoveredAt     DateTime?
+  recoveredOrderId String?
   updatedAt    DateTime   @updatedAt
 }
 
@@ -188,6 +327,9 @@ model Order {
   shipping      Int       @default(0)
   total         Int
   couponCode    String?
+  giftCardCode  String?   // redeemed gift card code
+  giftCardAmount Int?     // PKR applied via gift card
+  creditUsed     Int      @default(0) // PKR paid via wallet/store credit
   paymentMethod String    @default("cod") // cod | jazzcash | easypaisa | payfast | raast
   paymentStatus String    @default("pending") // pending | paid | refunded | failed
   status        String    @default("pending") // pending|confirmed|processing|shipped|out_for_delivery|delivered|cancelled|returned
@@ -199,11 +341,260 @@ model Order {
   adminNotes    String?
   courier       String?
   trackingNumber String?
+  utmSource     String?  // first-touch
+  utmMedium     String?
+  utmCampaign   String?
+  utmContent    String?
+  utmTerm       String?
+  lastUtmSource String?    // last-touch
+  lastUtmMedium String?
+  lastUtmCampaign String?
+  clickIds      Json?     // { fbclid, gclid, ttclid }
+  landingPage   String?
+  referrer      String?
   codAmount     Int?      // amount to collect
+  codCollectedAt DateTime? // customer paid courier
+  codSettledAt  DateTime? // courier settled with store
+  codSettlementRef String? // courier settlement/batch reference
+  rtoAt         DateTime? // return-to-origin received back
+  rtoCharges    Int?      // courier RTO/return charges (expense)
+  rtoReason     String?
+  tags          String?   // comma-separated admin tags e.g. "vip,priority,fraud-check"
   items         OrderItem[]
   statusHistory OrderStatusHistory[]
+  payments      Payment[]
+  refunds       Refund[]
+  shipments     Shipment[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+}
+
+model Payment {
+  id          String    @id @default(cuid())
+  orderId     String
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method      String    // cod | bank_transfer | jazzcash | easypaisa | payfast | raast
+  amount      Int
+  status      String    @default("pending") // pending | paid | failed | refunded | partially_refunded
+  gateway     String?   // provider name e.g. payfast, manual
+  reference   String?   // gateway transaction id / bank txn ref
+  senderInfo  String?   // customer-provided sender account/txn detail for manual methods
+  fee         Int?      // gateway fee
+  note        String?
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model Refund {
+  id          String    @id @default(cuid())
+  orderId     String
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount      Int
+  reason      String?
+  method      String?   // how money returned: bank_transfer | jazzcash | easypaisa | courier_cod_adjust
+  status      String    @default("pending") // pending | processed | rejected
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model Shipment {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courier        String   // tcs | leopards | mnp | trax | postex | manual | other
+  trackingNumber String?
+  status         String   @default("booked") // booked | pickup_scheduled | in_transit | out_for_delivery | delivered | failed | rto | cancelled
+  labelUrl       String?
+  pickupAt       DateTime?
+  deliveredAt    DateTime?
+  lastSyncAt     DateTime?
+  lastSyncStatus String?
+  codAmount      Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  channel   String   // email | sms | whatsapp | admin
+  recipient String?  // phone/email, or admin target
+  template  String   // template key e.g. order.confirmation
+  subject   String?
+  body      String?
+  refType   String?  // order | rma | stock
+  refId     String?
+  status    String   @default("queued") // queued | sent | failed | skipped
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Redirect {
+  id         String   @id @default(cuid())
+  from       String   @unique // old path e.g. /product/old-slug
+  to         String            // new path
+  permanent  Boolean  @default(true) // 301 vs 302
+  hits       Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model MarketingEvent {
+  id          String    @id @default(cuid())
+  eventId     String    @unique // dedup key — browser + server share it
+  event       String    // PageView | ViewContent | AddToCart | InitiateCheckout | Purchase | Lead | CompleteRegistration
+  sessionId   String?
+  orderId     String?
+  productId   String?
+  value       Int?
+  currency    String    @default("PKR")
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmContent  String?
+  utmTerm     String?
+  clickIds    Json?
+  landingPage String?
+  referrer    String?
+  metaSent    Boolean   @default(false) // forwarded to Meta CAPI
+  forwarded   Json?     // { meta: "ok"|"err:...", tiktok: ..., snap: ..., ga4: ... }
+  isTest      Boolean   @default(false)
+  consent     String    @default("unknown")
+  page        String?
+  createdAt   DateTime  @default(now())
+  @@index([event, createdAt])
+  @@index([utmSource])
+  @@index([sessionId])
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  contact   String?  // contact person
+  phone     String?
+  email     String?
+  address   String?
+  notes     String?
+  isActive  Boolean  @default(true)
+  purchaseOrders PurchaseOrder[]
+  createdAt DateTime @default(now())
+}
+
+model PurchaseOrder {
+  id          String   @id @default(cuid())
+  poNumber    String   @unique
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id])
+  status      String   @default("draft") // draft | ordered | partially_received | received | cancelled
+  notes       String?
+  expectedAt  DateTime?
+  items       PurchaseOrderItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PurchaseOrderItem {
+  id          String   @id @default(cuid())
+  poId        String
+  po          PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  qty         Int
+  receivedQty Int      @default(0)
+  unitCost    Int      // PKR
+}
+
+// ---------- Visitor Analytics ----------
+model VisitorSession {
+  id          String   @id @default(cuid())
+  sessionId   String   @unique  // xshop_sid cookie
+  visitorId   String?           // xshop_vid cookie (long-lived)
+  customerId  String?
+  firstSeen   DateTime @default(now())
+  lastSeen    DateTime @default(now())
+  pageCount   Int      @default(0)
+  landingPage String?
+  currentPage String?
+  previousPage String?
+  referrer    String?
+  // first-touch attribution (never overwritten)
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmContent  String?
+  utmTerm     String?
+  // last-touch attribution (updated on each arrival)
+  lastUtmSource   String?
+  lastUtmMedium   String?
+  lastUtmCampaign String?
+  clickIds    Json?
+  deviceType  String?  // mobile | desktop | tablet
+  browser     String?
+  os          String?
+  country     String?
+  city        String?
+  hasCart     Boolean  @default(false)
+  cartItems   Int      @default(0)
+  cartValue   Int      @default(0)
+  inCheckout  Boolean  @default(false)
+  ordered     Boolean  @default(false)
+  orderId     String?
+  consent     String   @default("unknown") // granted | denied | unknown
+  @@index([lastSeen])
+  @@index([visitorId])
+  @@index([utmSource])
+}
+
+model VisitorEvent {
+  id        String   @id @default(cuid())
+  sessionId String
+  type      String   // page_view | product_view | search | add_to_cart | remove_from_cart | view_cart | initiate_checkout | add_shipping | add_payment | purchase | heartbeat
+  page      String?
+  productId String?
+  value     Int?
+  meta      Json?
+  createdAt DateTime @default(now())
+  @@index([sessionId, createdAt])
+  @@index([type, createdAt])
+  @@index([productId])
+}
+
+// Platform-reported ad metrics — entered manually or pulled via API sync.
+// Kept separate from first-party store metrics; never blended.
+model AdInsight {
+  id          String   @id @default(cuid())
+  platform    String   // meta | google | tiktok | snap
+  date        DateTime
+  campaign    String?
+  adset       String?
+  spend       Int      @default(0) // PKR
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  purchases   Int      @default(0) // platform-reported conversions
+  revenue     Int      @default(0) // platform-attributed revenue
+  source      String   @default("manual") // manual | api | csv
+  createdAt   DateTime @default(now())
+  @@index([platform, date])
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  category  String   // courier | advertising | gateway_fee | supplier | packaging | rto | salary | other
+  amount    Int
+  note      String?
+  refType   String?  // order | supplier | campaign
+  refId     String?
+  spentAt   DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+model WebhookLog {
+  id        String   @id @default(cuid())
+  source    String   // payfast | jazzcash | tcs | leopards | meta | ...
+  event     String?
+  payload   Json?
+  processed Boolean  @default(false)
+  error     String?
+  createdAt DateTime @default(now())
 }
 
 model OrderItem {
@@ -389,17 +780,29 @@ model CorporateQuote {
 }
 
 model RmaRequest {
-  id        String   @id @default(cuid())
-  rmaNumber String   @unique
-  orderId   String?
+  id          String    @id @default(cuid())
+  rmaNumber   String    @unique
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  orderId     String?
   orderNumber String?
-  name      String
-  phone     String
-  product   String?
-  reason    String?
-  resolution String?
-  status    String   @default("new")
-  createdAt DateTime @default(now())
+  name        String
+  phone       String
+  product     String?
+  productId   String?
+  qty         Int       @default(1)
+  reason      String?
+  resolution  String?   // refund | exchange | repair | reject
+  status      String    @default("new") // new|approved|rejected|in_transit|received|inspected|restocked|refunded|exchanged|closed
+  condition   String?   // good | damaged | defective
+  restockQty  Int       @default(0)
+  restockedAt DateTime?
+  receivedAt  DateTime?
+  inspectedAt DateTime?
+  refundId    String?
+  adminNotes  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
 
 model NewsletterSubscriber {
@@ -425,7 +828,10 @@ model AdminUser {
   name         String
   email        String   @unique
   passwordHash String
-  role         String   @default("admin") // admin | manager | staff
+  role         String   @default("admin") // admin | manager | order_manager | inventory_manager | marketing_manager | accountant | support | staff
+  permissions  String?  // comma-separated extra grants beyond the role
+  totpSecret   String?  // TOTP 2FA secret — set when admin enables MFA
+  sessionVersion Int    @default(1) // bump → all admin sessions revoked
   isActive     Boolean  @default(true)
   lastLoginAt  DateTime?
   createdAt    DateTime @default(now())
@@ -445,5 +851,89 @@ model StoreSetting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+// ==================== SHOPIFY-STYLE EXTRAS ====================
+
+model DraftOrder {
+  id           String   @id @default(cuid())
+  draftNumber  String   @unique // D-XXXXX
+  customerId   String?
+  customer     Customer? @relation(fields: [customerId], references: [id])
+  name         String?
+  phone        String?
+  email        String?
+  city         String?
+  address      String?
+  lines        Json     // [{ productId, variantId, title, variantName, price, qty }]
+  subtotal     Int      @default(0)
+  discount     Int      @default(0)
+  shipping     Int      @default(0)
+  notes        String?
+  convertedOrderId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model GiftCard {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  initialValue Int      // PKR
+  balance      Int
+  customerId   String?
+  customer     Customer? @relation(fields: [customerId], references: [id])
+  note         String?
+  expiresAt    DateTime?
+  disabledAt   DateTime?
+  transactions GiftCardTransaction[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model GiftCardTransaction {
+  id        String   @id @default(cuid())
+  cardId    String
+  card      GiftCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  orderId   String?
+  amount    Int      // negative = redemption, positive = top-up / refund-to-credit
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model AutomationRule {
+  id        String   @id @default(cuid())
+  name      String
+  trigger   String   // low_stock | order_status | order_created | payment_failed | abandoned_cart | return_created | stock_received
+  condition Json?    // { status?, threshold?, idleMinutes? }
+  action    String   // notify_admin | log
+  actionData Json?   // { message?, target? }
+  isActive  Boolean  @default(true)
+  runs      AutomationRun[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AutomationRun {
+  id        String   @id @default(cuid())
+  ruleId    String
+  rule      AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  entityType String  // order | product | cart | rma | customer
+  entityId  String
+  triggerKey String  // dedup key e.g. "order_status:delivered"
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@unique([ruleId, entityId, triggerKey]) // cannot repeatedly execute same action on same event
+}
+
+model MediaAsset {
+  id         String   @id @default(cuid())
+  url        String   @unique // /uploads/xxx
+  filename   String
+  mime       String
+  size       Int
+  alt        String?
+  uploadedBy String?
+  createdAt  DateTime @default(now())
 }
 

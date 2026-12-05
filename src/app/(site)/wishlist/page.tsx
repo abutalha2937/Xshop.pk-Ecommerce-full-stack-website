@@ -14,7 +14,7 @@ export default async function WishlistPage() {
         where: customer ? { customerId: customer.id } : { sessionToken: token },
         include: {
           product: {
-            include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, brand: true, category: true },
+            include: { images: { orderBy: { sortOrder: "asc" }, take: 2 }, brand: true, category: true },
           },
         },
       })

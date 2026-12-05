@@ -1,5 +1,7 @@
 "use client";
 
+import MediaInput from "@/components/admin/MediaInput";
+
 import { useActionState, useState } from "react";
 import { saveBlogPostAction, deleteBlogPostAction } from "@/features/admin/crud";
 
@@ -15,7 +17,7 @@ function PostForm({ post, onDone }: { post?: Post; onDone?: () => void }) {
       {post && <input type="hidden" name="id" value={post.id} />}
       <div className="grid grid-cols-2 gap-2">
         <div><label className={label}>Title *</label><input name="title" required defaultValue={post?.title} className={input} /></div>
-        <div><label className={label}>Image URL</label><input name="image" defaultValue={post?.image ?? ""} className={input} /></div>
+        <div><label className={label}>Image</label><MediaInput name="image" defaultValue={post?.image} /></div>
       </div>
       <div><label className={label}>Excerpt</label><input name="excerpt" defaultValue={post?.excerpt ?? ""} className={input} /></div>
       <div><label className={label}>Content (HTML allowed)</label><textarea name="content" rows={6} defaultValue={post?.content ?? ""} className={input} /></div>

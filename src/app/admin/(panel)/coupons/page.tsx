@@ -2,10 +2,12 @@ import { prisma } from "@/lib/db";
 import { formatPKR } from "@/lib/utils";
 import CouponForm from "@/components/admin/CouponForm";
 import CouponDeleteButton from "@/components/admin/CouponDeleteButton";
+import { requireAdmin } from "@/features/admin/auth";
 
 export const metadata = { title: "Coupons" };
 
 export default async function AdminCouponsPage() {
+  await requireAdmin("coupons");
   const coupons = await prisma.coupon.findMany({ orderBy: { code: "asc" } });
   return (
     <div className="space-y-6">
@@ -20,7 +22,7 @@ export default async function AdminCouponsPage() {
             {coupons.map((c) => (
               <tr key={c.id} className="hover:bg-brand-surface/50">
                 <td className="py-3 px-4 font-extrabold">{c.code}</td>
-                <td className="py-3 px-4 font-bold">{c.type === "percent" ? `${c.value}%` : formatPKR(c.value)}</td>
+                <td className="py-3 px-4 font-bold">{c.type === "percent" ? `${c.value}%` : c.type === "free_shipping" ? "Free shipping" : formatPKR(c.value)}</td>
                 <td className="py-3 px-4">{formatPKR(c.minOrder)}</td>
                 <td className="py-3 px-4">{c.maxDiscount ? formatPKR(c.maxDiscount) : "—"}</td>
                 <td className="py-3 px-4 font-bold">{c.usedCount}</td>

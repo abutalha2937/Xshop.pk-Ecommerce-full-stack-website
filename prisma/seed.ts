@@ -253,7 +253,14 @@ async function main() {
   }
 
   // ---- Admin user ----
+  // In production a strong ADMIN_PASSWORD must be supplied — never seed admin123 live.
+  if (process.env.NODE_ENV === "production" && !process.env.ADMIN_PASSWORD) {
+    throw new Error("ADMIN_PASSWORD env var is required when seeding in production (min 12 chars)");
+  }
   const adminPass = process.env.ADMIN_PASSWORD || "admin123";
+  if (process.env.NODE_ENV === "production" && adminPass.length < 12) {
+    throw new Error("ADMIN_PASSWORD must be at least 12 characters in production");
+  }
   await prisma.adminUser.create({
     data: {
       name: "XSHOP Admin",

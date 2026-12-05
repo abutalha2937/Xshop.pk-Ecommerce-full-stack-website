@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/db";
 import HeroSlideManager from "@/components/admin/HeroSlideManager";
 import BannerManager from "@/components/admin/BannerManager";
+import { requireAdmin } from "@/features/admin/auth";
 
 export const metadata = { title: "Banners & Hero" };
 
 export default async function AdminBannersPage() {
+  await requireAdmin("banners");
   const [slides, banners] = await Promise.all([
     prisma.heroSlide.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.banner.findMany({ orderBy: [{ placement: "asc" }, { sortOrder: "asc" }] }),

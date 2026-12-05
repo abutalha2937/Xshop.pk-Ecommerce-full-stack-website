@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function GET(req: NextRequest) {
-  const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
+  if (!(await rateLimit("search", 60, 60_000))) {
+    return NextResponse.json({ products: [] }, { status: 429 });
+  }
+  const q = req.nextUrl.searchParams.get("q")?.trim().slice(0, 100) ?? "";
   if (q.length < 2) return NextResponse.json({ products: [] });
 
   const products = await prisma.product.findMany({

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { formatPKR, discountPct } from "@/lib/utils";
+import Image from "next/image";
+import { formatPKR, discountPct, isVideoUrl } from "@/lib/utils";
 import ProductActions from "./ProductActions";
 
 export type ProductCardData = {
@@ -26,6 +27,8 @@ export default function ProductCard({
   wishlisted?: boolean;
 }) {
   const img = product.images[0]?.url;
+  // Second gallery image swaps in on hover — skip videos for the hover frame.
+  const hoverImg = product.images.slice(1).find((i) => !isVideoUrl(i.url));
   const pct = discountPct(product.price, product.compareAtPrice);
   const badge = pct > 0 ? `-${pct}%` : product.isNewArrival ? "NEW" : product.isBestSeller ? "BEST SELLER" : null;
 
@@ -34,13 +37,35 @@ export default function ProductCard({
       <div className="relative">
         <Link href={`/product/${product.slug}`} className="block">
           <div className="relative w-full aspect-square bg-brand-surface overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={img}
-              alt={product.images[0]?.alt ?? product.title}
-              loading="lazy"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            />
+            {img && isVideoUrl(img) && (
+              <video
+                src={img}
+                muted
+                playsInline
+                preload="metadata"
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            )}
+            {img && !isVideoUrl(img) && (
+              <Image
+                src={img}
+                alt={product.images[0]?.alt ?? product.title}
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                quality={85}
+                className="object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            )}
+            {hoverImg && (
+              <Image
+                src={hoverImg.url}
+                alt={hoverImg.alt ?? `${product.title} — alternate view`}
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                quality={85}
+                className="object-cover opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+              />
+            )}
             {badge && (
               <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg text-[10px] font-extrabold text-white ${pct > 0 ? "bg-brand-red" : "bg-brand-graphite"}`}>
                 {badge}

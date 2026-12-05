@@ -18,22 +18,26 @@ async function uniqueSlug(base: string, excludeId?: string) {
 }
 
 export async function saveProductAction(_prev: unknown, formData: FormData): Promise<{ ok: boolean; error?: string }> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("products");
   const id = String(formData.get("id") ?? "");
   const variantsRaw = String(formData.get("variants") ?? "[]");
   const imagesRaw = String(formData.get("images") ?? "[]");
   const specsRaw = String(formData.get("specs") ?? "{}");
+  const reelsRaw = String(formData.get("reels") ?? "[]");
 
   let variants: { id?: string; name: string; sku?: string; price?: number | null; stock: number; isActive?: boolean }[] = [];
   let images: (string | { url: string; hl?: boolean })[] = [];
   let specs: Record<string, string> = {};
+  let reels: { video?: string; poster?: string; title?: string; creator?: string; city?: string }[] = [];
   try { variants = JSON.parse(variantsRaw); } catch { /* keep empty */ }
   try { images = JSON.parse(imagesRaw); } catch { /* keep empty */ }
   try { specs = JSON.parse(specsRaw); } catch { /* keep empty */ }
+  try { reels = JSON.parse(reelsRaw); } catch { /* keep empty */ }
 
   const parsed = productSchema.safeParse({
     title: String(formData.get("title") ?? ""),
     sku: String(formData.get("sku") ?? ""),
+    barcode: String(formData.get("barcode") ?? ""),
     brandId: String(formData.get("brandId") ?? "") || null,
     categoryId: String(formData.get("categoryId") ?? "") || null,
     shortDesc: String(formData.get("shortDesc") ?? ""),
@@ -60,6 +64,7 @@ export async function saveProductAction(_prev: unknown, formData: FormData): Pro
     title: d.title,
     slug: id ? undefined : await uniqueSlug(d.title),
     sku: d.sku || null,
+    barcode: d.barcode || null,
     brandId: d.brandId,
     categoryId: d.categoryId,
     shortDesc: d.shortDesc || null,
@@ -122,6 +127,25 @@ export async function saveProductAction(_prev: unknown, formData: FormData): Pro
     }
   }
 
+  // sync review reels (ordered list, video required)
+  await prisma.productReel.deleteMany({ where: { productId } });
+  for (let i = 0; i < reels.length; i++) {
+    const r = reels[i];
+    const video = (r?.video ?? "").trim();
+    if (!video) continue;
+    await prisma.productReel.create({
+      data: {
+        productId,
+        video,
+        poster: (r.poster ?? "").trim() || null,
+        title: (r.title ?? "").trim() || null,
+        creator: (r.creator ?? "").trim() || null,
+        city: (r.city ?? "").trim() || null,
+        sortOrder: i,
+      },
+    });
+  }
+
   await logAdminAction(admin.id, id ? "product.update" : "product.create", "product", productId);
   revalidatePath("/admin/products");
   revalidatePath("/", "layout");
@@ -130,7 +154,7 @@ export async function saveProductAction(_prev: unknown, formData: FormData): Pro
 }
 
 export async function deleteProductAction(productId: string) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("products");
   await prisma.product.delete({ where: { id: productId } });
   await logAdminAction(admin.id, "product.delete", "product", productId);
   revalidatePath("/admin/products");
@@ -138,7 +162,7 @@ export async function deleteProductAction(productId: string) {
 }
 
 export async function duplicateProductAction(productId: string) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("products");
   const p = await prisma.product.findUnique({
     where: { id: productId },
     include: { images: true, variants: true },
@@ -173,7 +197,7 @@ export async function duplicateProductAction(productId: string) {
 }
 
 export async function bulkProductAction(productIds: string[], action: "delete" | "publish" | "unpublish" | "featured") {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("products");
   if (action === "delete") {
     await prisma.product.deleteMany({ where: { id: { in: productIds } } });
   } else if (action === "publish") {

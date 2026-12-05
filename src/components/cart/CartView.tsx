@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Trash2, ShoppingBag } from "lucide-react";
@@ -54,8 +55,9 @@ export default function CartView({ items, subtotal, threshold }: { items: CartLi
           {items.map((item) => (
             <div key={item.id} className="flex gap-4 p-4 rounded-2xl border border-brand-border bg-white">
               <Link href={`/product/${item.slug}`} className="shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.image ?? ""} alt={item.title} className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover bg-brand-surface border border-brand-border" />
+                {item.image && (
+                  <Image src={item.image} alt={item.title} width={112} height={112} className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover bg-brand-surface border border-brand-border" />
+                )}
               </Link>
               <div className="flex-1 min-w-0">
                 <Link href={`/product/${item.slug}`} className="font-bold text-sm hover:text-brand-red line-clamp-2">{item.title}</Link>
@@ -75,7 +77,7 @@ export default function CartView({ items, subtotal, threshold }: { items: CartLi
                       disabled={pending}
                       onClick={() => act(() => updateCartItemAction(item.id, item.qty - 1))}
                       className="w-8 h-8 rounded-lg bg-brand-surface border border-brand-border font-extrabold"
-                    >âˆ’</button>
+                    >−</button>
                     <span className="text-sm font-extrabold w-8 text-center">{item.qty}</span>
                     <button
                       disabled={pending}

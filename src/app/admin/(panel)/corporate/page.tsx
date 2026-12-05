@@ -1,10 +1,13 @@
 import { prisma } from "@/lib/db";
 import { formatPKR } from "@/lib/utils";
 import CorporateModerate from "@/components/admin/CorporateModerate";
+import RmaWorkflow from "@/components/admin/RmaWorkflow";
+import { requireAdmin } from "@/features/admin/auth";
 
 export const metadata = { title: "Corporate & RMA" };
 
 export default async function AdminCorporatePage() {
+  await requireAdmin("corporate");
   const [quotes, rmas] = await Promise.all([
     prisma.corporateQuote.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
     prisma.rmaRequest.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
@@ -50,7 +53,7 @@ export default async function AdminCorporatePage() {
                 <tr key={r.id} className="hover:bg-brand-surface/50">
                   <td className="py-3 px-4 font-extrabold">{r.orderNumber ?? r.rmaNumber}<p className="text-[10px] text-gray-400 font-normal">{r.name} • {r.phone}</p></td>
                   <td className="py-3 px-4 text-gray-600">{r.product ? `${r.product} — ` : ""}{r.reason?.slice(0, 60)}</td>
-                  <td className="py-3 px-4"><CorporateModerate kind="rma" id={r.id} status={r.status} /></td>
+                  <td className="py-3 px-4"><RmaWorkflow rma={{ id: r.id, status: r.status, qty: r.qty, condition: r.condition, productId: r.productId, orderId: r.orderId }} /></td>
                   <td className="py-3 px-4 text-gray-400">{r.createdAt.toLocaleDateString("en-PK")}</td>
                 </tr>
               ))}

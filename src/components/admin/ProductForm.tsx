@@ -3,7 +3,9 @@
 import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { saveProductAction } from "@/features/admin/products";
-import { removeBackgroundAction, generateMockupsAction, ingestImageUrlAction } from "@/features/admin/media";
+import { removeBackgroundAction, generateMockupsAction, ingestImageUrlAction, previewFeatureCardAction } from "@/features/admin/media";
+import { isVideoUrl } from "@/lib/utils";
+import { Star, X, Sparkles } from "lucide-react";
 
 type Variant = { id?: string; name: string; sku: string; price: string; stock: string; isActive: boolean };
 type Spec = { key: string; value: string };
@@ -14,13 +16,14 @@ export default function ProductForm({
   brands,
 }: {
   product?: {
-    id: string; title: string; sku: string | null; brandId: string | null; categoryId: string | null;
+    id: string; title: string; sku: string | null; barcode: string | null; brandId: string | null; categoryId: string | null;
     shortDesc: string | null; description: string | null; price: number; compareAtPrice: number | null;
     costPrice: number | null; stock: number; status: string; isFeatured: boolean; isBestSeller: boolean;
     isNewArrival: boolean; isOnSale: boolean; warranty: string | null; seoTitle: string | null;
     seoDesc: string | null; specs: unknown;
     variants: { id: string; name: string; sku: string | null; price: number | null; stock: number; isActive: boolean }[];
     images: { url: string; isHighlight?: boolean }[];
+    reels?: { video: string; poster: string | null; title: string | null; creator: string | null; city: string | null }[];
   };
   categories: { id: string; name: string }[];
   brands: { id: string; name: string }[];
@@ -34,51 +37,98 @@ export default function ProductForm({
     product?.images.map((i) => ({ url: i.url, hl: !!i.isHighlight })) ?? [{ url: "", hl: false }]
   );
   const fileRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState<Record<number, string>>({});
   const [generated, setGenerated] = useState<Record<number, { style: string; url: string }[]>>({});
   const [featureText, setFeatureText] = useState<Record<number, { headline: string; subline: string }>>({});
+  const [featureOpts, setFeatureOpts] = useState<Record<number, { offsetY: number; scale: number }>>({});
+  const [cardPreview, setCardPreview] = useState<Record<number, { url: string; cutoutUrl?: string }>>({});
+  const previewTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
   const [aiError, setAiError] = useState<string | null>(null);
-  const [ingesting, setIngesting] = useState<Record<number, boolean>>({});
-  const [urlErrors, setUrlErrors] = useState<Record<number, string>>({});
+  const [ingesting, setIngesting] = useState<Record<string, boolean>>({});
+  const [urlErrors, setUrlErrors] = useState<Record<string, string>>({});
+  const [urlInput, setUrlInput] = useState("");
+  const [aiIndex, setAiIndex] = useState<number | null>(null);
+  const [reels, setReels] = useState<{ video: string; poster: string; title: string; creator: string; city: string }[]>(
+    (product?.reels ?? []).map((r) => ({
+      video: r.video,
+      poster: r.poster ?? "",
+      title: r.title ?? "",
+      creator: r.creator ?? "",
+      city: r.city ?? "",
+    }))
+  );
+  const reelVideoRef = useRef<HTMLInputElement>(null);
+  const [reelUploading, setReelUploading] = useState(false);
 
   // Remote URLs get downloaded to /uploads server-side so they always render
   // on the storefront regardless of hotlink rules or dead hosts.
-  async function ingestRemoteUrl(i: number) {
-    const value = (imagesRef.current[i]?.url ?? "").trim();
+  async function ingestRemoteUrl(value: string) {
     if (!/^https?:\/\//i.test(value)) return;
-    setIngesting((s) => ({ ...s, [i]: true }));
+    if (isVideoUrl(value)) return; // videos stay as direct URLs — too large to mirror
+    setIngesting((s) => ({ ...s, [value]: true }));
     try {
       const res = await ingestImageUrlAction(value);
       if (res.ok) {
-        setImages((prev) => prev.map((u, j) => (j === i ? { ...u, url: res.url } : u)));
+        setImages((prev) => prev.map((u) => (u.url === value ? { ...u, url: res.url } : u)));
       } else {
-        setUrlErrors((e) => ({ ...e, [i]: res.error }));
+        setUrlErrors((e) => ({ ...e, [value]: res.error }));
       }
     } finally {
-      setIngesting((s) => { const n = { ...s }; delete n[i]; return n; });
+      setIngesting((s) => { const n = { ...s }; delete n[value]; return n; });
     }
   }
   const imagesRef = useRef(images);
   imagesRef.current = images;
 
+  function addMediaUrl() {
+    const value = urlInput.trim();
+    if (!value) return;
+    setUrlInput("");
+    setImages((prev) => [...prev.filter((u) => u.url.trim()), { url: value, hl: false }]);
+    void ingestRemoteUrl(value);
+  }
+
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+    setUploading(true);
+    setAiError(null);
+    try {
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (data.ok) setImages((prev) => [...prev.filter((u) => u.url.trim()), { url: data.url, hl: false }]);
+        else setAiError(data.error ?? "Upload failed");
+      }
+    } catch {
+      setAiError("Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleReelUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    setUploading(true);
+    setReelUploading(true);
     setAiError(null);
     try {
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
       const data = await res.json();
-      if (data.ok) setImages((prev) => [...prev.filter((u) => u.url.trim()), { url: data.url, hl: false }]);
+      if (data.ok) setReels((prev) => [...prev.filter((r) => r.video.trim()), { video: data.url, poster: "", title: "", creator: "", city: "" }]);
       else setAiError(data.error ?? "Upload failed");
     } catch {
       setAiError("Upload failed");
     } finally {
-      setUploading(false);
+      setReelUploading(false);
     }
   }
 
@@ -92,7 +142,8 @@ export default function ProductForm({
         if (res.ok) setGenerated((g) => ({ ...g, [i]: [...(g[i] ?? []), { style: "cutout", url: res.url }] }));
         else setAiError(res.error);
       } else {
-        const res = await generateMockupsAction(url, featureText[i]?.headline ?? "", featureText[i]?.subline ?? "");
+        const o = featureOpts[i] ?? { offsetY: 0, scale: 100 };
+        const res = await generateMockupsAction(url, featureText[i]?.headline ?? "", featureText[i]?.subline ?? "", { offsetY: o.offsetY, scale: o.scale / 100 });
         if (res.ok) setGenerated((g) => ({ ...g, [i]: [...(g[i] ?? []), ...res.mockups] }));
         else setAiError(res.error);
       }
@@ -103,6 +154,47 @@ export default function ProductForm({
         return next;
       });
     }
+  }
+
+  // Renders the yellow feature card exactly as it appears on the storefront.
+  // First call cuts out the product (~10s); later calls reuse the cached
+  // cutout so slider/text tweaks re-render in <1s.
+  async function previewCard(i: number) {
+    const url = images[i]?.url;
+    if (!url) return;
+    setProcessing((p) => ({ ...p, [i]: "preview" }));
+    setAiError(null);
+    try {
+      const o = featureOpts[i] ?? { offsetY: 0, scale: 100 };
+      const res = await previewFeatureCardAction(url, {
+        headline: featureText[i]?.headline ?? "",
+        subline: featureText[i]?.subline ?? "",
+        offsetY: o.offsetY,
+        scale: o.scale / 100,
+        cutoutUrl: cardPreview[i]?.cutoutUrl,
+      });
+      if (res.ok) setCardPreview((p) => ({ ...p, [i]: { url: res.url, cutoutUrl: res.cutoutUrl ?? p[i]?.cutoutUrl } }));
+      else setAiError(res.error);
+    } finally {
+      setProcessing((p) => {
+        const next = { ...p };
+        delete next[i];
+        return next;
+      });
+    }
+  }
+
+  // Auto-refresh the preview while dragging sliders — only after the first
+  // preview exists (fast path via cached cutout), debounced.
+  function queuePreview(i: number) {
+    if (!cardPreview[i]?.cutoutUrl) return;
+    clearTimeout(previewTimers.current[i]);
+    previewTimers.current[i] = setTimeout(() => previewCard(i), 500);
+  }
+
+  function setOpt(i: number, patch: Partial<{ offsetY: number; scale: number }>) {
+    setFeatureOpts((f) => ({ ...f, [i]: { offsetY: f[i]?.offsetY ?? 0, scale: f[i]?.scale ?? 100, ...patch } }));
+    queuePreview(i);
   }
   const [specs, setSpecs] = useState<Spec[]>(
     Object.entries((product?.specs ?? {}) as Record<string, string>).map(([key, value]) => ({ key, value }))
@@ -116,6 +208,7 @@ export default function ProductForm({
       {product && <input type="hidden" name="id" value={product.id} />}
       <input type="hidden" name="variants" value={JSON.stringify(variants.filter((v) => v.name.trim()).map((v) => ({ id: v.id, name: v.name, sku: v.sku, price: v.price ? Number(v.price) : null, stock: Number(v.stock) || 0, isActive: v.isActive })))} />
       <input type="hidden" name="images" value={JSON.stringify(images.filter((i) => i.url.trim()))} />
+      <input type="hidden" name="reels" value={JSON.stringify(reels.filter((r) => r.video.trim()))} />
       <input type="hidden" name="specs" value={JSON.stringify(Object.fromEntries(specs.filter((s) => s.key.trim()).map((s) => [s.key, s.value])))} />
 
       {/* Basic */}
@@ -129,6 +222,10 @@ export default function ProductForm({
           <div>
             <label className={label}>SKU</label>
             <input name="sku" defaultValue={product?.sku ?? ""} className={input} />
+          </div>
+          <div>
+            <label className={label}>Barcode</label>
+            <input name="barcode" defaultValue={product?.barcode ?? ""} className={input} placeholder="UPC / EAN / ISBN" />
           </div>
           <div>
             <label className={label}>Category</label>
@@ -184,84 +281,259 @@ export default function ProductForm({
         </div>
       </section>
 
-      {/* Images */}
-      <section className="bg-white border border-brand-border rounded-3xl p-6 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display font-extrabold">Images</h2>
-          <div className="flex items-center gap-3">
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleUpload} />
-            <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="text-xs font-bold text-brand-red disabled:opacity-50">
-              {uploading ? "Uploading…" : "Upload Image"}
+      {/* Media — compact grid: bulk upload, star = highlight, AI tools behind ✨ */}
+      <section className="bg-white border border-brand-border rounded-3xl p-6 space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <h2 className="font-display font-extrabold">Media</h2>
+          <div className="flex items-center gap-2">
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={handleUpload} />
+            <input ref={videoRef} type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden onChange={handleUpload} />
+            <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="h-9 px-3.5 inline-flex items-center justify-center bg-brand-graphite hover:bg-black text-white text-xs font-extrabold rounded-xl transition disabled:opacity-50">
+              {uploading ? "Uploading…" : "Upload Images"}
             </button>
-            <button type="button" onClick={() => setImages([...images, { url: "", hl: false }])} className="text-xs font-bold text-brand-red">+ Add Image URL</button>
+            <button type="button" disabled={uploading} onClick={() => videoRef.current?.click()} className="h-9 px-3.5 inline-flex items-center justify-center bg-brand-red hover:bg-brand-red-hover text-white text-xs font-extrabold rounded-xl transition disabled:opacity-50">
+              {uploading ? "Uploading…" : "Upload Video"}
+            </button>
           </div>
         </div>
-        <p className="text-[11px] text-gray-500">First image is the main image. Tick <strong>Highlight</strong> to show a card in the product&apos;s feature strip. Uploaded images can be AI-processed locally.</p>
+        <p className="text-[11px] text-gray-500 leading-relaxed">
+          <span className="font-bold text-gray-700">How it works:</span> Upload photos (you can pick many at once). The <span className="font-bold text-gray-700">first photo is the main one</span> customers see.
+          Tap <Star className="inline w-3 h-3 -mt-0.5" /> on a photo to feature it on the homepage strip. Tap <Sparkles className="inline w-3 h-3 -mt-0.5" /> on a photo to open the AI tools below.
+        </p>
         {aiError && <p className="text-xs font-bold text-brand-red bg-red-50 border border-red-200 rounded-xl px-3 py-2">{aiError}</p>}
-        {images.map((img, i) => (
-          <div key={i} className="space-y-2">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-bold text-gray-400 w-6">{i + 1}.</span>
-              {img.url && (
+
+        <div className="flex flex-wrap gap-3">
+          {images.filter((m) => m.url.trim()).map((img, i) => (
+            <div key={img.url + i} className={`relative w-20 h-20 rounded-2xl overflow-hidden border-2 bg-brand-surface group ${aiIndex === i ? "border-brand-red" : img.hl ? "border-amber-400" : "border-brand-border"}`}>
+              {isVideoUrl(img.url) ? (
+                <>
+                  <video src={img.url} muted playsInline preload="metadata" className="absolute inset-0 w-full h-full object-cover" />
+                  <span className="absolute bottom-1 left-1 text-[8px] font-extrabold text-white bg-black/60 rounded px-1">VIDEO</span>
+                </>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={img.url}
                   alt=""
-                  onLoad={() => setUrlErrors((e) => { const n = { ...e }; if (n[i] === "Preview failed to load") delete n[i]; return n; })}
-                  onError={() => setUrlErrors((e) => ({ ...e, [i]: "Preview failed to load" }))}
-                  className={`w-12 h-12 rounded-lg object-cover border bg-brand-surface ${urlErrors[i] ? "border-brand-red" : "border-brand-border"}`}
+                  onClick={() => { if (img.url.startsWith("/uploads/")) setAiIndex(aiIndex === i ? null : i); }}
+                  title={img.url.startsWith("/uploads/") ? "Click for AI tools" : undefined}
+                  className={`absolute inset-0 w-full h-full object-cover ${img.url.startsWith("/uploads/") ? "cursor-pointer" : ""} ${aiIndex === i ? "ring-2 ring-inset ring-brand-red" : ""}`}
                 />
               )}
-              <div className="flex-1">
-                <input
-                  value={img.url}
-                  onChange={(e) => setImages(images.map((u, j) => (j === i ? { ...u, url: e.target.value } : u)))}
-                  onPaste={() => setTimeout(() => ingestRemoteUrl(i), 0)}
-                  onBlur={() => ingestRemoteUrl(i)}
-                  placeholder="https://... or /uploads/..."
-                  className={input}
-                />
-                {ingesting[i] && <p className="text-[10px] font-bold text-gray-500 mt-1">Importing image…</p>}
-                {urlErrors[i] && <p className="text-[10px] font-bold text-brand-red mt-1">{urlErrors[i]} — use a direct image link or upload a file.</p>}
-              </div>
-              <label className="flex items-center gap-1.5 text-[10px] font-bold text-gray-600 whitespace-nowrap" title="Show in the product feature strip">
-                <input type="checkbox" checked={img.hl} onChange={(e) => setImages(images.map((u, j) => (j === i ? { ...u, hl: e.target.checked } : u)))} className="accent-brand-red" />
-                Highlight
-              </label>
-              <button type="button" onClick={() => { setImages(images.filter((_, j) => j !== i)); setGenerated((g) => { const n = { ...g }; delete n[i]; return n; }); }} className="text-brand-red text-xs font-bold px-2">✕</button>
-            </div>
-            {img.url.startsWith("/uploads/") && (
-              <div className="flex items-center gap-2 pl-9 flex-wrap">
-                <button type="button" disabled={!!processing[i]} onClick={() => processImage(i, "bg")} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-graphite text-white disabled:opacity-50">
-                  {processing[i] === "bg" ? "Removing BG…" : "Remove BG (AI)"}
-                </button>
-                <input
-                  value={featureText[i]?.headline ?? ""}
-                  onChange={(e) => setFeatureText((f) => ({ ...f, [i]: { headline: e.target.value, subline: f[i]?.subline ?? "" } }))}
-                  placeholder="Card headline (e.g. Smart Digital Display)"
-                  className="w-44 px-2.5 py-1 bg-brand-surface border border-brand-border rounded-lg text-[11px]"
-                />
-                <input
-                  value={featureText[i]?.subline ?? ""}
-                  onChange={(e) => setFeatureText((f) => ({ ...f, [i]: { headline: f[i]?.headline ?? "", subline: e.target.value } }))}
-                  placeholder="Subline (e.g. Front display)"
-                  className="w-36 px-2.5 py-1 bg-brand-surface border border-brand-border rounded-lg text-[11px]"
-                />
-                <button type="button" disabled={!!processing[i]} onClick={() => processImage(i, "mockups")} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-red text-white disabled:opacity-50">
-                  {processing[i] === "mockups" ? "Generating…" : "Generate Mockups"}
-                </button>
-                {processing[i] && <span className="text-[10px] text-gray-500">Cuts out the product, then builds 6 styled images (~10s).</span>}
-              </div>
-            )}
-            {generated[i]?.length > 0 && (
-              <div className="flex gap-2 pl-9 flex-wrap">
-                {generated[i].map((m) => (
-                  <button key={m.url} type="button" title={`Add ${m.style} to gallery`} onClick={() => setImages((prev) => [...prev.filter((u) => u.url.trim()), { url: m.url, hl: m.style.includes("feature") }])} className="group relative">
-                    <img src={m.url} alt={m.style} className="w-16 h-16 rounded-lg object-cover border border-brand-border" />
-                    <span className="absolute inset-x-0 bottom-0 text-[9px] font-bold text-white bg-black/60 rounded-b-lg py-0.5 capitalize">{m.style.replace(/-/g, " ")} +</span>
+              {i === 0 && <span className="absolute top-1 left-1 text-[8px] font-extrabold text-white bg-brand-red rounded px-1">MAIN</span>}
+              <div className="absolute top-1 right-1 flex gap-1">
+                {!isVideoUrl(img.url) && (
+                  <button
+                    type="button"
+                    title={img.hl ? "Remove highlight" : "Highlight in feature strip"}
+                    onClick={() => setImages(images.map((u, j) => (j === i ? { ...u, hl: !u.hl } : u)))}
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center transition ${img.hl ? "bg-amber-400 text-white" : "bg-black/45 text-white/80 hover:bg-black/60"}`}
+                  >
+                    <Star className={`w-3.5 h-3.5 ${img.hl ? "fill-white" : ""}`} />
                   </button>
-                ))}
+                )}
+                <button
+                  type="button"
+                  title="Remove"
+                  onClick={() => { setImages(images.filter((_, j) => j !== i)); setGenerated((g) => { const n = { ...g }; delete n[i]; return n; }); if (aiIndex === i) setAiIndex(null); }}
+                  className="w-6 h-6 rounded-lg bg-black/45 text-white/80 hover:bg-brand-red hover:text-white flex items-center justify-center transition"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              {img.url.startsWith("/uploads/") && !isVideoUrl(img.url) && (
+                <button
+                  type="button"
+                  title="AI tools (remove background / mockups)"
+                  onClick={() => setAiIndex(aiIndex === i ? null : i)}
+                  className="absolute bottom-1 right-1 w-6 h-6 rounded-lg bg-black/45 text-white/80 hover:bg-brand-graphite hover:text-white flex items-center justify-center transition"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+            className="w-20 h-20 rounded-2xl border-2 border-dashed border-brand-border hover:border-brand-red text-gray-400 hover:text-brand-red flex items-center justify-center text-2xl transition disabled:opacity-50"
+            title="Add images"
+          >
+            +
+          </button>
+        </div>
+
+        <div className="flex gap-2">
+          <input
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addMediaUrl(); } }}
+            onPaste={() => setTimeout(addMediaUrl, 0)}
+            placeholder="Paste image/video URL then press Enter"
+            className={input}
+          />
+          <button type="button" onClick={addMediaUrl} className="h-9 px-4 shrink-0 self-center inline-flex items-center justify-center bg-brand-surface border border-brand-border hover:border-brand-graphite text-xs font-extrabold rounded-xl transition">Add URL</button>
+        </div>
+        {Object.values(ingesting).some(Boolean) && <p className="text-[10px] font-bold text-gray-500">Importing image…</p>}
+        {Object.entries(urlErrors).map(([k, v]) => (
+          <p key={k} className="text-[10px] font-bold text-brand-red">{v} — use a direct image link or upload a file.</p>
+        ))}
+
+        {aiIndex !== null && images[aiIndex] && (
+          <div className="bg-brand-surface border border-brand-border rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-extrabold">AI Photo Tools <span className="font-bold text-gray-400">— working on photo #{aiIndex + 1}</span></p>
+              <button type="button" onClick={() => setAiIndex(null)} className="text-[10px] font-bold text-gray-400 hover:text-brand-red">Close ✕</button>
+            </div>
+
+            <div className="flex items-start gap-4 flex-wrap">
+              {/* Selected image */}
+              <div className="shrink-0 space-y-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={images[aiIndex].url} alt="Selected" className="w-28 h-28 rounded-xl object-cover border-2 border-brand-red bg-white" />
+                <p className="text-[9px] font-bold text-center text-gray-500">Your photo</p>
+              </div>
+              {/* Live card preview — exactly how it renders on the product page */}
+              {cardPreview[aiIndex] && (
+                <div className="shrink-0 space-y-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={cardPreview[aiIndex].url} alt="Card preview" className="w-28 h-28 rounded-xl object-cover border-2 border-brand-graphite" />
+                  <p className="text-[9px] font-bold text-center text-gray-500">Card preview</p>
+                </div>
+              )}
+
+              <div className="flex-1 min-w-[260px] space-y-4">
+                {/* Step 1 — quick fix */}
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mb-1.5">Step 1 · Quick fix <span className="normal-case font-bold text-gray-400">(optional)</span></p>
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <button type="button" disabled={!!processing[aiIndex]} onClick={() => processImage(aiIndex, "bg")} className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-brand-graphite text-white disabled:opacity-50">
+                      {processing[aiIndex] === "bg" ? "Working…" : "Remove Background"}
+                    </button>
+                    <p className="text-[10px] text-gray-500">Erases the messy background → clean product photo.</p>
+                  </div>
+                </div>
+
+                {/* Step 2 — automatic designs */}
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mb-1.5">Step 2 · Automatic designs <span className="normal-case font-bold text-brand-red">(recommended)</span></p>
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <button type="button" disabled={!!processing[aiIndex]} onClick={() => processImage(aiIndex, "mockups")} className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-brand-red text-white disabled:opacity-50">
+                      {processing[aiIndex] === "mockups" ? "Creating designs…" : "Create Design Photos"}
+                    </button>
+                    <p className="text-[10px] text-gray-500">Makes ready-made styled photos below — pick the ones you like (~10s).</p>
+                  </div>
+                </div>
+
+                {/* Step 3 — custom feature card */}
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mb-1.5">Step 3 · Custom promo card <span className="normal-case font-bold text-gray-400">(advanced)</span></p>
+                  <div className="grid gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <input
+                        value={featureText[aiIndex]?.headline ?? ""}
+                        onChange={(e) => { setFeatureText((f) => ({ ...f, [aiIndex]: { headline: e.target.value, subline: f[aiIndex]?.subline ?? "" } })); queuePreview(aiIndex); }}
+                        placeholder='Main text — e.g. "Premium Quality"'
+                        className="w-56 px-2.5 py-1.5 bg-white border border-brand-border rounded-lg text-[11px]"
+                      />
+                      <input
+                        value={featureText[aiIndex]?.subline ?? ""}
+                        onChange={(e) => { setFeatureText((f) => ({ ...f, [aiIndex]: { headline: f[aiIndex]?.headline ?? "", subline: e.target.value } })); queuePreview(aiIndex); }}
+                        placeholder='Small text — e.g. "Ready to ship"'
+                        className="w-48 px-2.5 py-1.5 bg-white border border-brand-border rounded-lg text-[11px]"
+                      />
+                      <button type="button" disabled={!!processing[aiIndex]} onClick={() => previewCard(aiIndex)} className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-brand-graphite text-white disabled:opacity-50">
+                        {processing[aiIndex] === "preview" ? "Building…" : "Preview Card"}
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-5 flex-wrap">
+                      <label className="flex items-center gap-2 text-[10px] font-bold text-gray-600">
+                        Move product
+                        <input
+                          type="range" min={-25} max={25} step={1}
+                          value={featureOpts[aiIndex]?.offsetY ?? 0}
+                          onChange={(e) => setOpt(aiIndex, { offsetY: Number(e.target.value) })}
+                          className="w-24 accent-brand-red"
+                        />
+                        <span className="w-14 text-gray-400">{(featureOpts[aiIndex]?.offsetY ?? 0) === 0 ? "centre" : `${Math.abs(featureOpts[aiIndex]?.offsetY ?? 0)}% ${(featureOpts[aiIndex]?.offsetY ?? 0) < 0 ? "↑ up" : "↓ down"}`}</span>
+                      </label>
+                      <label className="flex items-center gap-2 text-[10px] font-bold text-gray-600">
+                        Product size
+                        <input
+                          type="range" min={60} max={140} step={5}
+                          value={featureOpts[aiIndex]?.scale ?? 100}
+                          onChange={(e) => setOpt(aiIndex, { scale: Number(e.target.value) })}
+                          className="w-24 accent-brand-red"
+                        />
+                        <span className="w-9 text-gray-400">{featureOpts[aiIndex]?.scale ?? 100}%</span>
+                      </label>
+                    </div>
+                    {processing[aiIndex] === "preview" && <p className="text-[10px] text-gray-500">{cardPreview[aiIndex]?.cutoutUrl ? "Re-building the card…" : "Preparing the product first (~10s), then the card appears…"}</p>}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {generated[aiIndex]?.length > 0 && (
+              <div className="border-t border-brand-border pt-3">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mb-1">Your new photos</p>
+                <p className="text-[10px] text-gray-500 mb-2">Click any photo — or its <span className="font-bold">Use this</span> button — to add it to the gallery above.</p>
+                <div className="flex gap-3 flex-wrap">
+                  {generated[aiIndex].map((m) => (
+                    <div key={m.url} className="space-y-1.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={m.url}
+                        alt={m.style}
+                        title="Click to use this photo"
+                        onClick={() => setImages((prev) => [...prev.filter((u) => u.url.trim()), { url: m.url, hl: m.style.includes("feature") }])}
+                        className="w-24 h-24 rounded-lg object-cover border border-brand-border cursor-pointer hover:border-brand-red transition"
+                      />
+                      <p className="text-[9px] font-bold capitalize text-center text-gray-600">{m.style === "cutout" ? "No background" : m.style.replace(/-/g, " ")}</p>
+                      <div className="flex gap-1 justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setImages((prev) => [...prev.filter((u) => u.url.trim()), { url: m.url, hl: m.style.includes("feature") }])}
+                          className="px-2 py-0.5 bg-brand-surface border border-brand-border text-[9px] font-extrabold rounded hover:border-brand-red"
+                        >Use this</button>
+                        {m.style === "cutout" && (
+                          <button
+                            type="button"
+                            onClick={() => setImages((prev) => prev.map((u, j) => (j === aiIndex ? { ...u, url: m.url } : u)))}
+                            className="px-2 py-0.5 bg-brand-red text-white text-[9px] font-extrabold rounded"
+                          >Swap original</button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
+          </div>
+        )}
+      </section>
+
+      {/* Review Reels — per-product influencer clips; join the homepage reels row */}
+      <section className="bg-white border border-brand-border rounded-3xl p-6 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display font-extrabold">Review Reels</h2>
+          <div className="flex items-center gap-3">
+            <input ref={reelVideoRef} type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden onChange={handleReelUpload} />
+            <button type="button" disabled={reelUploading} onClick={() => reelVideoRef.current?.click()} className="text-xs font-bold text-brand-red disabled:opacity-50">
+              {reelUploading ? "Uploading…" : "Upload Reel Video"}
+            </button>
+            <button type="button" onClick={() => setReels([...reels, { video: "", poster: "", title: "", creator: "", city: "" }])} className="text-xs font-bold text-brand-red">+ Add Reel</button>
+          </div>
+        </div>
+        <p className="text-[11px] text-gray-500">Influencer/customer review clips for this product — autoplay muted on the product page and join the homepage Influencer Reviews row.</p>
+        {reels.map((r, i) => (
+          <div key={i} className="grid grid-cols-1 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2 items-center bg-brand-surface rounded-xl p-3">
+            <input value={r.video} onChange={(e) => setReels(reels.map((x, j) => (j === i ? { ...x, video: e.target.value } : x)))} placeholder="Video URL * (/uploads/… or https://…)" className={input} />
+            <input value={r.creator} onChange={(e) => setReels(reels.map((x, j) => (j === i ? { ...x, creator: e.target.value } : x)))} placeholder="Creator" className={input} />
+            <input value={r.title} onChange={(e) => setReels(reels.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} placeholder="Title" className={input} />
+            <input value={r.poster} onChange={(e) => setReels(reels.map((x, j) => (j === i ? { ...x, poster: e.target.value } : x)))} placeholder="Poster URL" className={input} />
+            <button type="button" onClick={() => setReels(reels.filter((_, j) => j !== i))} className="text-brand-red text-xs font-bold px-2">✕</button>
           </div>
         ))}
       </section>

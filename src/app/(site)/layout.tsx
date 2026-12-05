@@ -7,7 +7,11 @@ import Footer from "@/components/layout/Footer";
 import MobileDock from "@/components/layout/MobileDock";
 import CartBadgeSync from "@/components/layout/CartBadgeSync";
 import CartDrawerHost from "@/components/cart/CartDrawerHost";
+import ScrollTapAssist from "@/components/layout/ScrollTapAssist";
 import TrackingScripts from "@/components/analytics/TrackingScripts";
+import UtmCapture from "@/components/analytics/UtmCapture";
+import VisitorTracker from "@/components/analytics/VisitorTracker";
+import ConsentBanner from "@/components/analytics/ConsentBanner";
 
 // Storefront chrome — header, footer, mobile dock, cart drawer, tracking.
 // Routes outside this group (admin, api, login) render bare.
@@ -35,19 +39,25 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <TrackingScripts />
+      <UtmCapture />
+      <VisitorTracker />
+      <ConsentBanner />
       <CartBadgeSync count={cartCount} total={cartTotal} wishlistCount={wishlistCount} />
       <SiteHeader
-        announcement={settings.announcementText ?? "Nationwide Cash on Delivery Across Pakistan • Free Shipping Over Rs. 3,000"}
+        announcement={settings.announcementEnabled === "true" ? (settings.announcementText?.trim() || "Nationwide Cash on Delivery Across Pakistan • Free Shipping Over Rs. 3,000") : ""}
         menu={menuItems.map((m) => ({ id: m.id, label: m.label, url: m.url }))}
         cartCount={cartCount}
         cartTotal={cartTotal}
         wishlistCount={wishlistCount}
         accountLabel={customer ? customer.name.split(" ")[0] : "Account"}
-        whatsappNumber={settings.whatsappNumber ?? "923008492000"}
+        whatsappNumber={settings.whatsappNumber?.trim() || "923008492000"}
+        logo={settings.storeLogo?.trim() || undefined}
+        storeTagline={settings.storeTagline?.trim() || undefined}
       />
       <main className="flex-1 min-h-[70vh] pb-24 lg:pb-0">{children}</main>
       <Footer />
-      <MobileDock cartCount={cartCount} />
+      <MobileDock />
+      <ScrollTapAssist />
       <CartDrawerHost freeShippingThreshold={Number(settings.freeShippingThreshold ?? 3000)} />
     </>
   );

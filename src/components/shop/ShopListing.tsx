@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { getBoolSetting } from "@/lib/settings";
 import ProductCard, { type ProductCardData } from "@/components/products/ProductCard";
 import { getWishlistIds } from "@/features/wishlist/actions";
 import ShopFilters from "./ShopFilters";
@@ -89,17 +90,18 @@ export default async function ShopListing({
   if (onSale) where.isOnSale = true;
   if (minRating && minRating > 0) where.ratingAvg = { gte: minRating };
 
-  const [total, products, categories, wishIds] = await Promise.all([
+  const [total, products, categories, wishIds, showFilters] = await Promise.all([
     prisma.product.count({ where }),
     prisma.product.findMany({
       where,
-      include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, brand: true, category: true },
+      include: { images: { orderBy: { sortOrder: "asc" }, take: 2 }, brand: true, category: true },
       orderBy: SORTS[sort ?? "featured"] ?? SORTS.featured,
       skip: ((page ?? 1) - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
     prisma.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { sortOrder: "asc" } }),
     getWishlistIds(),
+    getBoolSetting("shopFiltersEnabled", true),
   ]);
   const pages = Math.ceil(total / PAGE_SIZE);
 
@@ -154,18 +156,20 @@ export default async function ShopListing({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
-        <aside className="lg:col-span-3">
-          <ShopFilters
-            categories={categories}
-            current={{
-              category: fixedCategory ? undefined : categorySlug,
-              min: minPrice, max: maxPrice, stock: inStock, sale: onSale,
-              rating: minRating || undefined, sort: sort !== "featured" ? sort : undefined, q,
-            }}
-          />
-        </aside>
+        {showFilters && (
+          <aside className="lg:col-span-3">
+            <ShopFilters
+              categories={categories}
+              current={{
+                category: fixedCategory ? undefined : categorySlug,
+                min: minPrice, max: maxPrice, stock: inStock, sale: onSale,
+                rating: minRating || undefined, sort: sort !== "featured" ? sort : undefined, q,
+              }}
+            />
+          </aside>
+        )}
 
-        <div className="lg:col-span-9">
+        <div className={showFilters ? "lg:col-span-9" : "lg:col-span-12"}>
           {products.length === 0 ? (
             <div className="bg-brand-surface border border-brand-border rounded-3xl p-12 text-center">
               <p className="font-extrabold text-lg">No products match your selected filters</p>
@@ -173,7 +177,7 @@ export default async function ShopListing({
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+              <div className={`grid grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-5 ${showFilters ? "md:grid-cols-3" : "md:grid-cols-4"}`}>
                 {products.map((p) => (
                   <ProductCard key={p.id} product={p as ProductCardData} wishlisted={wishIds.includes(p.id)} />
                 ))}

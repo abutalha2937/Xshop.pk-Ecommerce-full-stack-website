@@ -1,15 +1,28 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { findRedirect } from "@/lib/redirects";
 import { formatPKR, discountPct } from "@/lib/utils";
 import ProductGallery from "@/components/products/ProductGallery";
+import RecentlyViewedTracker from "@/components/account/RecentlyViewedTracker";
 import FeatureStrip from "@/components/products/FeatureStrip";
 import PurchasePanel from "@/components/products/PurchasePanel";
 import DeliveryBox from "@/components/products/DeliveryBox";
 import ReviewForm from "@/components/products/ReviewForm";
+import { ReelsSection } from "@/components/homepage/HomeSections";
+import ReelVideo from "@/components/homepage/ReelVideo";
 import { ViewItemTrack } from "@/components/analytics/TrackEvents";
 import { getWishlistIds } from "@/features/wishlist/actions";
+import { getSettings } from "@/lib/settings";
 import { Star } from "lucide-react";
+
+// Store-wide feature cards generated via the mockup pipeline — shown on every product page.
+const STORE_FEATURE_CARDS = [
+  "/uploads/store-feature-1.webp",
+  "/uploads/store-feature-2.webp",
+  "/uploads/store-feature-3.webp",
+  "/uploads/store-feature-4.webp",
+];
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -18,6 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: p.seoTitle ?? p.title,
     description: p.seoDesc ?? p.shortDesc ?? (p.description ?? "").slice(0, 160),
+    alternates: { canonical: `/product/${p.slug}` },
     openGraph: { images: p.images[0]?.url ? [p.images[0].url] : undefined },
   };
 }
@@ -28,21 +42,27 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     where: { slug },
     include: {
       images: { orderBy: { sortOrder: "asc" } },
+      reels: { orderBy: { sortOrder: "asc" } },
       variants: { where: { isActive: true }, orderBy: { name: "asc" } },
       brand: true,
       category: true,
       reviews: { where: { status: "approved" }, orderBy: { createdAt: "desc" }, take: 20 },
     },
   });
-  if (!product || product.status !== "published") notFound();
+  if (!product || product.status !== "published") {
+    const r = await findRedirect(`/product/${slug}`);
+    if (r) r.permanent ? permanentRedirect(r.to) : redirect(r.to);
+    notFound();
+  }
 
-  const [cities, wishIds] = await Promise.all([
+  const [cities, wishIds, reelsSection, settings] = await Promise.all([
     prisma.city.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, take: 12 }),
     getWishlistIds(),
+    prisma.homepageSection.findFirst({ where: { type: "reels", isActive: true } }),
+    getSettings(),
   ]);
 
   const images = product.images.map((i) => i.url);
-  const featureCards = product.images.filter((i) => i.isHighlight).map((i) => i.url);
   const galleryImages = product.images.filter((i) => !i.isHighlight).map((i) => i.url);
   const pct = discountPct(product.price, product.compareAtPrice);
   const savings = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice - product.price : 0;
@@ -77,10 +97,27 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     } : undefined,
   };
 
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://xshop.pk";
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: base },
+      ...(product.category ? [
+        { "@type": "ListItem", position: 2, name: product.category.name, item: `${base}/category/${product.category.slug}` },
+        { "@type": "ListItem", position: 3, name: product.title, item: `${base}/product/${product.slug}` },
+      ] : [
+        { "@type": "ListItem", position: 2, name: product.title, item: `${base}/product/${product.slug}` },
+      ]),
+    ],
+  };
+
   return (
     <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 pb-28 lg:pb-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }} />
       <ViewItemTrack item={{ id: product.id, name: product.title, price: product.price }} />
+      <RecentlyViewedTracker productId={product.id} />
 
       <nav className="text-xs text-gray-500 font-medium mb-6">
         <Link href="/" className="hover:text-brand-red">Home</Link>
@@ -99,12 +136,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <ProductGallery images={galleryImages} title={product.title} />
         </div>
 
-        <div className="lg:col-span-5 space-y-5">
+        <div className="lg:col-span-5 space-y-4">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-wider text-brand-red">
               {product.brand?.name ?? "XSHOP.PK"} • {product.category?.name}
             </span>
-            <h1 className="font-display font-extrabold text-2xl sm:text-4xl mt-1 leading-tight">{product.title}</h1>
+            <h1 className="font-display font-extrabold text-2xl sm:text-3xl mt-1 leading-tight">{product.title}</h1>
             {product.shortDesc && (
               <p className="mt-2 text-sm text-gray-600 leading-relaxed">{product.shortDesc}</p>
             )}
@@ -116,8 +153,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </div>
           </div>
 
-          <div className="flex flex-wrap items-baseline gap-3 pb-4 border-b border-brand-border">
-            <span className="text-3xl sm:text-4xl font-extrabold">{formatPKR(product.price)}</span>
+          <div className="flex flex-wrap items-baseline gap-3 pb-3 border-b border-brand-border">
+            <span className="text-2xl sm:text-3xl font-extrabold">{formatPKR(product.price)}</span>
             {product.compareAtPrice && product.compareAtPrice > product.price && (
               <>
                 <span className="text-base text-gray-400 line-through">{formatPKR(product.compareAtPrice)}</span>
@@ -130,7 +167,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <PurchasePanel
             productId={product.id}
             productTitle={product.title}
+            productImage={images[0] ?? null}
             basePrice={product.price}
+            compareAtPrice={product.compareAtPrice}
             variants={product.variants.map((v) => ({ id: v.id, name: v.name, stock: v.stock, price: v.price }))}
             maxStock={product.stock}
             outOfStock={totalStock <= 0}
@@ -138,17 +177,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           />
 
           {/* Availability — BEME-style stock status */}
-          <div className="space-y-2.5 pt-1">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-extrabold">Availability</span>
-              <span className={`px-2.5 py-1 rounded-full font-bold text-xs ${totalStock > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-brand-red"}`}>
+              <span className="text-[11px] font-extrabold">Availability</span>
+              <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${totalStock > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-brand-red"}`}>
                 {totalStock > 0 ? `${totalStock > 20 ? "20+" : totalStock} in stock` : "Sold out"}
               </span>
             </div>
-            <div className={`rounded-lg px-3 py-2 text-center text-[11px] font-bold ${totalStock > 0 ? "bg-emerald-500/90 text-white" : "bg-red-50 text-brand-red"}`}>
+            <div className={`rounded-lg px-3 py-1 text-center text-[10px] font-bold ${totalStock > 0 ? "bg-emerald-500/90 text-white" : "bg-red-50 text-brand-red"}`}>
               {totalStock > 0 ? "in stock and ready to ship" : "currently unavailable"}
             </div>
-            <p className="text-[11px] text-gray-500 text-center">👁 {viewers} people viewing this product</p>
+            <p className="text-[10px] text-gray-500 text-center">👁 {viewers} people viewing this product</p>
           </div>
 
           {product.warranty && (
@@ -159,7 +198,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </div>
 
-      <FeatureStrip images={featureCards.length ? featureCards : galleryImages.slice(0, 4)} title={product.title} />
+      {/* Store-wide feature cards — same 4 on every product page */}
+      <FeatureStrip images={STORE_FEATURE_CARDS} title={settings.storeName} />
 
       {/* Tabs: Description / Specs / Reviews */}
       <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -225,7 +265,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <h3 className="font-display font-extrabold">Need Help?</h3>
             <p className="text-gray-600 text-xs leading-relaxed">Questions about this product, bulk orders, or delivery? Our team replies fast on WhatsApp.</p>
             <a
-              href={`https://wa.me/923008492000?text=${encodeURIComponent(`Hi! I'm interested in: ${product.title}`)}`}
+              href={`https://wa.me/${settings.whatsappNumber ?? "923008492000"}?text=${encodeURIComponent(`Hi! I'm interested in: ${product.title}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="block w-full py-3 bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold rounded-xl text-center transition"
@@ -238,6 +278,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
         </aside>
       </div>
+
+      {product.reels.length > 0 ? (
+        <section className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-brand-red">As Seen On</span>
+          <h2 className="font-display font-extrabold text-xl sm:text-3xl">Influencer Reviews</h2>
+          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 mt-6">
+            {product.reels.map((r) => (
+              <div key={r.id} className="shrink-0 w-44 sm:w-52">
+                <ReelVideo src={r.video} poster={r.poster ?? undefined} title={r.title ?? product.title} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : (
+        reelsSection && <ReelsSection config={reelsSection.config} />
+      )}
 
     </div>
   );

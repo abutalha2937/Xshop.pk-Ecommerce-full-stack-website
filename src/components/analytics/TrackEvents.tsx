@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { trackViewItem, trackBeginCheckout, trackPurchase, type TrackItem } from "@/lib/analytics";
+import { trackViewItem, trackViewCart, trackBeginCheckout, trackPurchase, type TrackItem } from "@/lib/analytics";
 
 export function ViewItemTrack({ item }: { item: { id: string; name: string; price: number } }) {
   const fired = useRef(false);
@@ -11,6 +11,17 @@ export function ViewItemTrack({ item }: { item: { id: string; name: string; pric
       trackViewItem(item);
     }
   }, [item]);
+  return null;
+}
+
+export function ViewCartTrack({ items, value }: { items: TrackItem[]; value: number }) {
+  const fired = useRef(false);
+  useEffect(() => {
+    if (!fired.current) {
+      fired.current = true;
+      trackViewCart(items, value);
+    }
+  }, [items, value]);
   return null;
 }
 

@@ -30,3 +30,10 @@ export function formatPkPhone(phone: string): string {
 export function isValidPkPhone(phone: string): boolean {
   return /^03\d{9}$/.test(formatPkPhone(phone));
 }
+
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v|3gp|mkv|avi|ogv)(\?|#|$)/i;
+export function isVideoUrl(url: string | null | undefined): boolean {
+  return !!url && VIDEO_EXT.test(url);
+}
+
+export const PK_PROVINCES = ["Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "Gilgit-Baltistan", "Azad Kashmir", "Islamabad Capital Territory"];

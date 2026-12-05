@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/db";
 import { corporateSchema, rmaSchema, contactSchema, newsletterSchema } from "@/lib/validation";
 import { rateLimit } from "@/lib/rate-limit";
+import { fireTrigger } from "@/lib/automation";
 
 const RATE_LIMITED = { ok: false, error: "Too many attempts. Try again in a few minutes." } as const;
 
@@ -33,9 +34,36 @@ export async function submitRmaAction(_prev: unknown, formData: FormData) {
   });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid" };
   const rmaNumber = "RMA-" + Math.floor(1000 + Math.random() * 9000);
-  await prisma.rmaRequest.create({
-    data: { ...parsed.data, rmaNumber, orderNumber: parsed.data.orderNumber || null },
+  // Link to the real order so admin restock/refund actions can resolve against it
+  let orderId: string | null = null;
+  let productId: string | null = null;
+  if (parsed.data.orderNumber) {
+    const order = await prisma.order.findUnique({
+      where: { orderNumber: parsed.data.orderNumber },
+      include: { items: true, customer: { select: { phone: true } } },
+    });
+    if (order) {
+      // Ownership check — don't let anyone file returns against an order that
+      // isn't theirs. Phone must match the order's contact number.
+      const submitted = parsed.data.phone.replace(/\D/g, "");
+      const orderPhones = [order.guestPhone, order.customer?.phone]
+        .filter(Boolean)
+        .map((p) => (p as string).replace(/\D/g, ""));
+      const owned = orderPhones.some((p) => p.endsWith(submitted.slice(-10)) || submitted.endsWith(p.slice(-10)));
+      if (!owned) {
+        return { ok: false, error: "The phone number doesn't match this order's contact number." };
+      }
+      orderId = order.id;
+      if (parsed.data.product) {
+        const match = order.items.find((i) => i.title.toLowerCase().includes(parsed.data.product!.toLowerCase()));
+        productId = match?.productId ?? null;
+      }
+    }
+  }
+  const rma = await prisma.rmaRequest.create({
+    data: { ...parsed.data, rmaNumber, orderNumber: parsed.data.orderNumber || null, orderId, productId },
   });
+  fireTrigger("return_created", "rma", rma.id, `return_created`, `Return ${rma.rmaNumber} created${parsed.data.orderNumber ? ` for ${parsed.data.orderNumber}` : ""}`).catch(() => {});
   return { ok: true, rmaNumber };
 }
 

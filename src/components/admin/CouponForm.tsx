@@ -10,9 +10,9 @@ export default function CouponForm() {
     <form action={action} className="bg-white border border-brand-border rounded-3xl p-5 flex flex-wrap items-end gap-3">
       <div><label className="block text-[10px] font-bold mb-1">Code *</label><input name="code" required placeholder="SUMMER20" className={input} /></div>
       <div><label className="block text-[10px] font-bold mb-1">Type</label>
-        <select name="type" className={input}><option value="percent">%</option><option value="fixed">PKR</option></select>
+        <select name="type" className={input}><option value="percent">%</option><option value="fixed">PKR</option><option value="free_shipping">Free ship</option></select>
       </div>
-      <div><label className="block text-[10px] font-bold mb-1">Value *</label><input name="value" type="number" min="0" required className={`${input} w-24`} /></div>
+      <div><label className="block text-[10px] font-bold mb-1">Value (0 for free ship)</label><input name="value" type="number" min="0" required className={`${input} w-28`} /></div>
       <div><label className="block text-[10px] font-bold mb-1">Min Order</label><input name="minOrder" type="number" min="0" defaultValue={0} className={`${input} w-28`} /></div>
       <div><label className="block text-[10px] font-bold mb-1">Max Discount</label><input name="maxDiscount" type="number" min="0" className={`${input} w-28`} /></div>
       <div><label className="block text-[10px] font-bold mb-1">Usage Limit</label><input name="usageLimit" type="number" min="1" className={`${input} w-24`} /></div>

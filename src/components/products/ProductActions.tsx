@@ -70,23 +70,27 @@ export default function ProductActions({
             {toast}
           </span>
         )}
-        <button
-          onClick={add}
-          disabled={pending}
-          aria-label="Add to cart"
-          className="w-9 h-9 rounded-xl bg-white/95 border border-brand-border shadow-sm flex items-center justify-center text-brand-graphite hover:bg-brand-red hover:text-white hover:border-brand-red transition"
-        >
-          <ShoppingBag className="w-4 h-4" />
-        </button>
-        <button
-          onClick={wish}
-          aria-label="Wishlist"
-          className={`absolute -top-1.5 -right-1.5 w-7 h-7 rounded-full flex items-center justify-center shadow-sm border transition ${
-            wishlisted ? "bg-brand-red text-white border-brand-red" : "bg-white text-brand-graphite border-brand-border hover:text-brand-red"
-          }`}
-        >
-          <Heart className={`w-3.5 h-3.5 ${wishlisted ? "fill-current" : ""}`} />
-        </button>
+        <div className="flex gap-1.5">
+          <button
+            onClick={wish}
+            aria-label="Wishlist"
+            className={`w-9 h-9 rounded-xl shadow-sm border flex items-center justify-center transition ${
+              wishlisted
+                ? "bg-brand-red text-white border-brand-red"
+                : "bg-white/95 text-brand-graphite border-brand-border hover:text-brand-red hover:border-brand-red"
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${wishlisted ? "fill-current" : ""}`} />
+          </button>
+          <button
+            onClick={add}
+            disabled={pending}
+            aria-label="Add to cart"
+            className="w-9 h-9 rounded-xl bg-white/95 border border-brand-border shadow-sm flex items-center justify-center text-brand-graphite hover:bg-brand-red hover:text-white hover:border-brand-red transition"
+          >
+            <ShoppingBag className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     );
   }

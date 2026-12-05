@@ -30,9 +30,41 @@ export default function SettingsForm({ settings }: { settings: Record<string, st
             <input name={f.key} type={f.type} defaultValue={settings[f.key] ?? ""} className={input} />
           </div>
         ))}
-        <div className="sm:col-span-2">
+        <div>
           <label className={label}>Cash on Delivery</label>
           <select name="codEnabled" defaultValue={settings.codEnabled ?? "true"} className={input}>
+            <option value="true">Enabled</option>
+            <option value="false">Disabled</option>
+          </select>
+        </div>
+        <div>
+          <label className={label}>Announcement Bar (top of site)</label>
+          <select name="announcementEnabled" defaultValue={settings.announcementEnabled ?? "false"} className={input}>
+            <option value="true">Enabled</option>
+            <option value="false">Disabled</option>
+          </select>
+        </div>
+        <div>
+          <label className={label}>Shop Filters Sidebar</label>
+          <select name="shopFiltersEnabled" defaultValue={settings.shopFiltersEnabled ?? "true"} className={input}>
+            <option value="true">Enabled</option>
+            <option value="false">Disabled</option>
+          </select>
+        </div>
+        <div>
+          <label className={label}>Loyalty Points Program</label>
+          <select name="loyaltyEnabled" defaultValue={settings.loyaltyEnabled ?? "false"} className={input}>
+            <option value="false">Disabled</option>
+            <option value="true">Enabled</option>
+          </select>
+        </div>
+        <div>
+          <label className={label}>Loyalty: Points per Rs spent</label>
+          <input name="loyaltyPointsPerRs" type="number" step="0.01" min="0" defaultValue={settings.loyaltyPointsPerRs ?? "0.01"} className={input} />
+        </div>
+        <div>
+          <label className={label}>Store Credit (wallet)</label>
+          <select name="walletEnabled" defaultValue={settings.walletEnabled ?? "true"} className={input}>
             <option value="true">Enabled</option>
             <option value="false">Disabled</option>
           </select>
