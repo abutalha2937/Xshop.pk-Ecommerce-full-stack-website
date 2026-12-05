@@ -2,11 +2,20 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 
-const authSecret = process.env.AUTH_SECRET;
-if (process.env.NODE_ENV === "production" && (!authSecret || authSecret === "xshop-dev-secret-change-me")) {
-  throw new Error("AUTH_SECRET must be set to a long random string in production");
+// Lazy: throwing at module load breaks `next build` page-data collection on
+// hosts that inject env vars at runtime only. We still refuse to sign/verify
+// in production without a real secret — just at call time, not import time.
+let secret: Uint8Array | null = null;
+function getSecret(): Uint8Array {
+  if (!secret) {
+    const authSecret = process.env.AUTH_SECRET;
+    if (process.env.NODE_ENV === "production" && (!authSecret || authSecret === "xshop-dev-secret-change-me")) {
+      throw new Error("AUTH_SECRET must be set to a long random string in production");
+    }
+    secret = new TextEncoder().encode(authSecret || "xshop-dev-secret-change-me");
+  }
+  return secret;
 }
-const secret = new TextEncoder().encode(authSecret || "xshop-dev-secret-change-me");
 
 export const ADMIN_COOKIE = "xshop_admin";
 export const CUSTOMER_COOKIE = "xshop_customer";
@@ -20,12 +29,12 @@ export async function createSessionToken(payload: SessionPayload, expiresIn = "7
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(expiresIn)
-    .sign(secret);
+    .sign(getSecret());
 }
 
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, getSecret());
     return payload as SessionPayload;
   } catch {
     return null;
